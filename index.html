@@ -80,7 +80,10 @@
       color: var(--white);
       border: 1px solid #3f3f46;
       padding: 0 10px;
-      max-width: 280px;
+      max-width: 310px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .mast-btn {
       background: transparent;
@@ -621,10 +624,10 @@
             <option value="Temperature / Thermal Limit Change">Temperature / Thermal Limit Change</option>
             <option value="Equipment / Control Setpoint Modification">Equipment / Control Setpoint Modification</option>
           </select>
-          <label><strong>P (bara):</strong></label>
-          <input id="mocP" type="number" step="0.5" placeholder="P" style="width:95px;" />
-          <label><strong>T (°C):</strong></label>
-          <input id="mocT" type="number" step="1" placeholder="T" style="width:90px;" />
+          <span style="display:inline-flex; align-items:center; gap:6px;"><label><strong>P (bara):</strong></label>
+          <input id="mocP" type="number" step="0.5" placeholder="P" style="width:95px;" /></span>
+          <span style="display:inline-flex; align-items:center; gap:6px;"><label><strong>T (°C):</strong></label>
+          <input id="mocT" type="number" step="1" placeholder="T" style="width:90px;" /></span>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
           <textarea id="mocDesc" rows="2" style="flex:1; min-width:280px;" placeholder="Describe the proposed engineering change..."></textarea>
@@ -660,8 +663,8 @@
           <span class="lg-item"><span class="lg-swatch" style="background:#ffffff; border:2px dashed #0a0a0a;"></span>Flare / Relief / Drain</span>
           <span class="lg-item"><span class="lg-swatch" style="background:#0052ff;"></span>Selected / Active MOC &amp; LOTO Path</span>
         </div>
-        <div class="blueprint-sheet">
-          <svg id="pidSvg" width="1360" height="380"></svg>
+        <div class="blueprint-sheet" dir="ltr">
+          <svg id="pidSvg" dir="ltr" width="1360" height="380"></svg>
         </div>
         <div id="eqInspector" class="inspector-bar">
           Click any equipment block on the blueprint graph to inspect Design/Operating P&amp;T, piping lines, and select it for MOC or LOTO Isolation.
