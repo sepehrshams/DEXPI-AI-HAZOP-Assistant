@@ -1,13 +1,7 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<PlantModel xmlns="http://www.proteusxml.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <PlantInformation Application="DEXPI-AI-HAZOP" ApplicationVersion="1.0" Discipline="PID" Is3D="no" SchemaVersion="4.1.0" Date="2026-12-01" Time="12:00:00" OriginatingSystemName="SouthPars-6340S-DEXPI-Exporter" ProjectName="South Pars Gas Field Development Phases 9 &amp; 10 (6340S)" UnitNumber="102" UnitName="MEG Regeneration &amp; High-Pressure Injection">
-    <UnitsOfMeasure Pressure="barg" Temperature="degC" Diameter="inch"/>
-    <GenericAttributes Number="4" Set="UnitMetadata">
-      <GenericAttribute Name="UnitDescription" Format="string" Value="Receives rich glycolated water (84% H2O, 15% MEG + H2S/HC) from Units 103/110/203, flashes gases/HC, distills water out in Still Columns + Reboilers, and injects 70 wt% Lean MEG at 200 bara to offshore platforms SPD10/SPD11 and Unit 100."/>
-      <GenericAttribute Name="Trains" Format="string" Value="6 Parallel Regeneration Packages (4+2: 102-U-101 to 601)"/>
-      <GenericAttribute Name="ReferenceDrawings" Format="string" Value="PFD-6340S-102-0020-0001-Rev.9, PFD-6340S-102-0020-0002-Rev.3, PID-6340S-102-0030-0101A-Rev.9, PID-6340S-102-0030-0103-Rev.10"/>
-      <GenericAttribute Name="HazardsSummary" Format="string" Value="Very high injection discharge pressure (200 bara), toxic H2S in rich MEG &amp; sour water, tank overpressure/vacuum collapse on fixed-roof storage tanks (102-T-101A/B), MEG thermal degradation &amp; salt fouling."/>
-    </GenericAttributes>
+<PlantModel>
+  <PlantInformation Application="DEXPI-AI-HAZOP" ApplicationVersion="1.0" Discipline="PID" Is3D="no" SchemaVersion="4.1" Date="2026-12-01" Time="12:00:00" OriginatingSystem="DEXPI-PHA" Units="Metre" ProjectName="South Pars Gas Field Development Phases 9 &amp; 10 (6340S)" ProjectCode="102" ModelName="MEG Regeneration &amp; High-Pressure Injection" ProjectDescription="Receives rich glycolated water (84% H2O, 15% MEG + H2S/HC) from Units 103/110/203, flashes gases/HC, distills water out in Still Columns + Reboilers, and injects 70 wt% Lean MEG at 200 bara to offshore platforms SPD10/SPD11 and Unit 100.">
+    <UnitsOfMeasure Pressure="barg" Temperature="degC"/>
   </PlantInformation>
   <Equipment ID="U103_MEG_SRC" TagName="UNITS-103/110/203-RICH-MEG" ComponentClass="PackageUnit" ComponentClassURI="http://sandbox.dexpi.org/rdl/PackageUnit">
     <GenericAttributes Number="9" Set="DexpiAttributes">
@@ -190,7 +184,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Rich MEG from Units 103/110/203 to Flash Drum"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_102_RICH_IN_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="U103_MEG_SRC" ToID="EQ_102_D106" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="U103_MEG_SRC" ToID="EQ_102_D106" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_102_SDV01" TagName="102-SDV-0101" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
         <GenericAttributes Number="10" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-SDV-0101"/>
@@ -222,7 +216,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Flashed Rich MEG to storage tanks"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_102_D106_T102_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_102_D106" ToID="EQ_102_T102" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_102_D106" ToID="EQ_102_T102" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_102_LV106" TagName="102-LV-0136" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
         <GenericAttributes Number="9" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-LV-0136"/>
@@ -253,7 +247,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Rich MEG suction to feed pumps"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_102_T102_P105_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_102_T102" ToID="EQ_102_P105" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_102_T102" ToID="EQ_102_P105" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_102_BV01" TagName="102-BV-0101" ComponentClass="Valve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416204">
         <GenericAttributes Number="8" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-BV-0101"/>
@@ -283,7 +277,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Rich MEG distributed to Regeneration Train 102-U-101"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_102_P105_U101_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_102_P105" ToID="EQ_102_C101" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_102_P105" ToID="EQ_102_C101" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_102_SDV5010" TagName="102-SDV-5010" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
         <GenericAttributes Number="10" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-SDV-5010"/>
@@ -328,7 +322,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Still Column overhead vapor through 102-A-101 to Reflux Drum"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_102_C101_D103_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_102_C101" ToID="EQ_102_D103" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_102_C101" ToID="EQ_102_D103" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_102_PSV_C101" TagName="102-PSV-5020" ComponentClass="SafetyValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416564">
         <GenericAttributes Number="10" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-PSV-5020"/>
@@ -360,7 +354,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Excess sour water to Unit 109"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_102_D103_U109_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_102_D103" ToID="U109_SWS" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_102_D103" ToID="U109_SWS" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_102_LV5039" TagName="102-LV-5039" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
         <GenericAttributes Number="9" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-LV-5039"/>
@@ -389,7 +383,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Offgas &amp; relief to Sour/LP Flare"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_102_C101_FLARE_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_102_D103" ToID="FLARE_FS9" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_102_D103" ToID="FLARE_FS9" FromNode="1" ToNode="2"/>
     </PipingNetworkSegment>
   </PipingNetworkSystem>
   <PipingNetworkSystem ID="P_102_LEAN_T101" TagName="6&quot;-GM.102.00039-B01-P" ComponentClass="PipingNetworkSystem" ComponentClassURI="http://data.posccaesar.org/rdl/RDS270359">
@@ -407,7 +401,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Regenerated Lean MEG from 102-P-107 to Lean MEG Tanks 102-T-101A/B"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_102_LEAN_T101_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_102_C101" ToID="EQ_102_T101" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_102_C101" ToID="EQ_102_T101" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_102_PRV_T101" TagName="102-PRV-0106A/B" ComponentClass="SafetyValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416564">
         <GenericAttributes Number="10" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-PRV-0106A/B"/>
@@ -451,7 +445,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Lean MEG tank outlet to Booster Pumps"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_102_T101_P103_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_102_T101" ToID="EQ_102_P103" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_102_T101" ToID="EQ_102_P103" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_102_BV_T101_OUT" TagName="102-BV-0109" ComponentClass="Valve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416204">
         <GenericAttributes Number="8" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-BV-0109"/>
@@ -481,7 +475,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Booster pump discharge to HP MEG Injection Pumps"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_102_P103_P102_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_102_P103" ToID="EQ_102_P102" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_102_P103" ToID="EQ_102_P102" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_102_BV_P102_IN" TagName="102-BV-0110" ComponentClass="Valve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416204">
         <GenericAttributes Number="8" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-BV-0110"/>
@@ -511,7 +505,7 @@
       <GenericAttribute Name="Description" Format="string" Value="200 bara Lean MEG injection to Offshore SPD10/SPD11 &amp; Unit 100"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_102_P102_OFFSHORE_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_102_P102" ToID="OFFSHORE_SPD" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_102_P102" ToID="OFFSHORE_SPD" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_102_PSV_P102" TagName="102-PSV-0120" ComponentClass="SafetyValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416564">
         <GenericAttributes Number="10" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-PSV-0120"/>
@@ -565,9 +559,9 @@
       <GenericAttribute Name="SafetyLevel" Format="string" Value="SD3-102"/>
       <GenericAttribute Name="Description" Format="string" Value="Lean MEG tank LALL trips booster &amp; HP injection pumps to prevent dry-run"/>
     </GenericAttributes>
-    <Association Type="measures" ItemID="EQ_102_T101"/>
-    <Association Type="triggers_safety_trip" ItemID="EQ_102_P103"/>
-    <Association Type="triggers_safety_trip" ItemID="EQ_102_P102"/>
+    <Association Type="refers to" ItemID="EQ_102_T101"/>
+    <Association Type="is logically connected to" ItemID="EQ_102_P103"/>
+    <Association Type="is logically connected to" ItemID="EQ_102_P102"/>
   </ProcessInstrumentationFunction>
   <ProcessInstrumentationFunction ID="I_102_PCV0106" TagName="102-PCV-0106A/B" ComponentClass="ProcessInstrumentationFunction" ComponentClassURI="http://sandbox.dexpi.org/rdl/ProcessInstrumentationFunction">
     <GenericAttributes Number="6" Set="DexpiAttributes">
@@ -578,7 +572,7 @@
       <GenericAttribute Name="Setpoint" Format="string" Value="+10 mbar"/>
       <GenericAttribute Name="Description" Format="string" Value="Nitrogen blanketing pressure regulator preventing air ingress and tank vacuum collapse"/>
     </GenericAttributes>
-    <Association Type="measures" ItemID="EQ_102_T101"/>
+    <Association Type="refers to" ItemID="EQ_102_T101"/>
   </ProcessInstrumentationFunction>
   <ProcessInstrumentationFunction ID="I_102_TIC5045" TagName="102-TIC-5045" ComponentClass="ProcessInstrumentationFunction" ComponentClassURI="http://sandbox.dexpi.org/rdl/ProcessInstrumentationFunction">
     <GenericAttributes Number="8" Set="DexpiAttributes">
@@ -591,7 +585,7 @@
       <GenericAttribute Name="Setpoint" Format="string" Value="140 degC"/>
       <GenericAttribute Name="Description" Format="string" Value="Reboiler high temperature trip prevents MEG thermal degradation"/>
     </GenericAttributes>
-    <Association Type="measures" ItemID="EQ_102_C101"/>
+    <Association Type="refers to" ItemID="EQ_102_C101"/>
   </ProcessInstrumentationFunction>
   <ProcessInstrumentationFunction ID="I_102_PT_INJ" TagName="102-PT-0125" ComponentClass="ProcessInstrumentationFunction" ComponentClassURI="http://sandbox.dexpi.org/rdl/ProcessInstrumentationFunction">
     <GenericAttributes Number="8" Set="DexpiAttributes">
@@ -604,8 +598,8 @@
       <GenericAttribute Name="Setpoint" Format="string" Value="225 barg"/>
       <GenericAttribute Name="Description" Format="string" Value="HP injection discharge PAHH trips 102-P-102A/B/C"/>
     </GenericAttributes>
-    <Association Type="measures" ItemID="P_102_P102_OFFSHORE"/>
-    <Association Type="triggers_safety_trip" ItemID="EQ_102_P102"/>
-    <Association Type="triggers_safety_trip" ItemID="V_102_SDV_EXP"/>
+    <Association Type="refers to" ItemID="P_102_P102_OFFSHORE"/>
+    <Association Type="is logically connected to" ItemID="EQ_102_P102"/>
+    <Association Type="is logically connected to" ItemID="V_102_SDV_EXP"/>
   </ProcessInstrumentationFunction>
 </PlantModel>

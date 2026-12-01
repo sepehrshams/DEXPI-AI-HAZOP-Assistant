@@ -94,5 +94,13 @@ python cli.py --unit all --lang fa
 
 ---
 
+## ✅ Validation & Engineering Disclaimer
+
+- **Official Proteus XML 4.1 XSD Validation:** All 4 built-in plant models (`data/dexpi/unit_*.xml`) pass strict validation against the official `ProteusPIDSchema 4.1.xsd` with **0 errors**.
+- **Real P&ID Benchmark & Operating Manual Cross-Check:** Quantitative accuracy metrics, Unit 102 Operating Manual comparison, and a Reviewer Sign-Off Checklist are documented in [`VALIDATION_REPORT.md`](VALIDATION_REPORT.md).
+- **Disclaimer:** This project is an open-source research and decision-support prototype. Automated HAZOP, MOC, and LOTO Isolation outputs must **not** replace a formal multidisciplinary PHA workshop, qualified Process Safety Engineer review, or approved Permit-to-Work (PTW) procedures.
+
+---
+
 ## 📄 License
 Released under the **MIT License** — free for academic, research, and industrial process safety engineering use.

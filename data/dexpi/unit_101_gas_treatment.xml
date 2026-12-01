@@ -1,13 +1,7 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<PlantModel xmlns="http://www.proteusxml.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <PlantInformation Application="DEXPI-AI-HAZOP" ApplicationVersion="1.0" Discipline="PID" Is3D="no" SchemaVersion="4.1.0" Date="2026-12-01" Time="12:00:00" OriginatingSystemName="SouthPars-6340S-DEXPI-Exporter" ProjectName="South Pars Gas Field Development Phases 9 &amp; 10 (6340S)" UnitNumber="101" UnitName="Gas Treatment / Acid Gas Removal (MDEA Sweetening)">
-    <UnitsOfMeasure Pressure="barg" Temperature="degC" Diameter="inch"/>
-    <GenericAttributes Number="4" Set="UnitMetadata">
-      <GenericAttribute Name="UnitDescription" Format="string" Value="Removes H2S and CO2 from raw sour gas using MDEA solvent, washes entrained amine, flashes dissolved HC to fuel gas, regenerates rich amine with LP steam, and sends acid gas to Unit 108 SRU."/>
-      <GenericAttribute Name="Trains" Format="string" Value="4 Identical Trains (Train 1 modeled)"/>
-      <GenericAttribute Name="ReferenceDrawings" Format="string" Value="PFD-6340S-101-0020-0001-Rev.5, PFD-6340S-101-0020-0002-Rev.5, PID-6340S-101-0030-0101-Rev.11, PID-6340S-101-0030-0103-Rev.10"/>
-      <GenericAttribute Name="HazardsSummary" Format="string" Value="High pressure (66.3 bara, Design 82 barg), lethal H2S sour gas &amp; rich amine, foaming/carryover, corrosion (amine/acid gas), thermal degradation of MDEA."/>
-    </GenericAttributes>
+<PlantModel>
+  <PlantInformation Application="DEXPI-AI-HAZOP" ApplicationVersion="1.0" Discipline="PID" Is3D="no" SchemaVersion="4.1" Date="2026-12-01" Time="12:00:00" OriginatingSystem="DEXPI-PHA" Units="Metre" ProjectName="South Pars Gas Field Development Phases 9 &amp; 10 (6340S)" ProjectCode="101" ModelName="Gas Treatment / Acid Gas Removal (MDEA Sweetening)" ProjectDescription="Removes H2S and CO2 from raw sour gas using MDEA solvent, washes entrained amine, flashes dissolved HC to fuel gas, regenerates rich amine with LP steam, and sends acid gas to Unit 108 SRU.">
+    <UnitsOfMeasure Pressure="barg" Temperature="degC"/>
   </PlantInformation>
   <Equipment ID="U100_SRC" TagName="UNIT-100-FEED" ComponentClass="PackageUnit" ComponentClassURI="http://sandbox.dexpi.org/rdl/PackageUnit">
     <GenericAttributes Number="9" Set="DexpiAttributes">
@@ -305,7 +299,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Raw sour feed gas from Unit 100 into Feed Gas KO Drum"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_101_FEED_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="U100_SRC" ToID="EQ_101_D101" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="U100_SRC" ToID="EQ_101_D101" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_101_ESDV0005" TagName="101-ESDV-0005" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
         <GenericAttributes Number="11" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="101-ESDV-0005"/>
@@ -350,7 +344,7 @@
       <GenericAttribute Name="Description" Format="string" Value="PSV &amp; Emergency Blowdown from 101-D-101 to HP Flare FA9"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_101_D101_FLARE_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_101_D101" ToID="FLARE_FA9" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_101_D101" ToID="FLARE_FA9" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_101_PSV0006" TagName="101-PSV-0006" ComponentClass="SafetyValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416564">
         <GenericAttributes Number="11" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="101-PSV-0006"/>
@@ -396,7 +390,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Condensate outlet from 101-D-101 to Unit 103/Closed Drain"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_101_D101_COND_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_101_D101" ToID="DRAIN_DR" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_101_D101" ToID="DRAIN_DR" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_101_SDV0010" TagName="101-SDV-0010" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
         <GenericAttributes Number="10" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="101-SDV-0010"/>
@@ -441,7 +435,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Feed gas from KO drum to Filter Coalescer"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_101_D101_F101_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_101_D101" ToID="EQ_101_F101" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_101_D101" ToID="EQ_101_F101" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_101_BV101" TagName="101-BV-1001" ComponentClass="Valve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416204">
         <GenericAttributes Number="8" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="101-BV-1001"/>
@@ -471,7 +465,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Filtered sour gas into Amine Absorber bottom"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_101_F101_C101_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_101_F101" ToID="EQ_101_C101" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_101_F101" ToID="EQ_101_C101" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_101_BV102" TagName="101-BV-1002" ComponentClass="Valve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416204">
         <GenericAttributes Number="8" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="101-BV-1002"/>
@@ -499,7 +493,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Amine Absorber PSV relief to HP Flare FA9"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_101_C101_FLARE_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_101_C101" ToID="FLARE_FA9" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_101_C101" ToID="FLARE_FA9" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_101_PSV0026" TagName="101-PSV-0026" ComponentClass="SafetyValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416564">
         <GenericAttributes Number="11" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="101-PSV-0026"/>
@@ -532,7 +526,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Treated sweet gas from Absorber overhead to Treated Gas KO Drum"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_101_C101_D102_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_101_C101" ToID="EQ_101_D102" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_101_C101" ToID="EQ_101_D102" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_101_BV103" TagName="101-BV-1003" ComponentClass="Valve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416204">
         <GenericAttributes Number="8" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="101-BV-1003"/>
@@ -562,7 +556,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Sweet gas export from Unit 101 to Unit 104 Dehydration"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_101_D102_U104_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_101_D102" ToID="U104_DEST" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_101_D102" ToID="U104_DEST" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_101_SDV_OUT" TagName="101-SDV-0040" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
         <GenericAttributes Number="10" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="101-SDV-0040"/>
@@ -594,7 +588,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Rich MDEA from Absorber bottom letdown to Flash Drum"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_101_RICH_AMINE_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_101_C101" ToID="EQ_101_D103" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_101_C101" ToID="EQ_101_D103" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_101_SDV0030" TagName="101-SDV-0030" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
         <GenericAttributes Number="11" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="101-SDV-0030"/>
@@ -640,7 +634,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Flash hydrocarbon gas from 101-D-103 to Fuel Gas Absorber"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_101_FLASH_C103_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_101_D103" ToID="EQ_101_C103" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_101_D103" ToID="EQ_101_C103" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_101_PV_FLASH" TagName="101-PV-0050" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
         <GenericAttributes Number="9" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="101-PV-0050"/>
@@ -671,7 +665,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Rich amine to Amine/Amine Exchanger"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_101_D103_E101_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_101_D103" ToID="EQ_101_E101" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_101_D103" ToID="EQ_101_E101" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_101_LV_D103" TagName="101-LV-0052" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
         <GenericAttributes Number="9" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="101-LV-0052"/>
@@ -702,7 +696,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Preheated rich amine to Regenerator top trays"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_101_E101_C102_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_101_E101" ToID="EQ_101_C102" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_101_E101" ToID="EQ_101_C102" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_101_BV104" TagName="101-BV-1004" ComponentClass="Valve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416204">
         <GenericAttributes Number="8" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="101-BV-1004"/>
@@ -732,7 +726,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Regenerator bottom amine circulation to Kettle Reboiler"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_101_C102_E102_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_101_C102" ToID="EQ_101_E102" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_101_C102" ToID="EQ_101_E102" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_101_TV_SL" TagName="101-FV-0070" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
         <GenericAttributes Number="9" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="101-FV-0070"/>
@@ -763,7 +757,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Acid gas overhead from Regenerator to Air Cooler"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_101_C102_A101_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_101_C102" ToID="EQ_101_A101" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_101_C102" ToID="EQ_101_A101" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_101_PSV_C102" TagName="101-PSV-0065" ComponentClass="SafetyValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416564">
         <GenericAttributes Number="10" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="101-PSV-0065"/>
@@ -795,7 +789,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Cooled acid gas + condensate to Reflux Drum"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_101_A101_D104_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_101_A101" ToID="EQ_101_D104" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_101_A101" ToID="EQ_101_D104" FromNode="1" ToNode="2"/>
     </PipingNetworkSegment>
   </PipingNetworkSystem>
   <PipingNetworkSystem ID="P_101_D104_SRU" TagName="12&quot;-AG.101.10035-B03N-N" ComponentClass="PipingNetworkSystem" ComponentClassURI="http://data.posccaesar.org/rdl/RDS270359">
@@ -813,7 +807,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Acid gas product to Unit 108 SRU"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_101_D104_SRU_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_101_D104" ToID="U108_SRU" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_101_D104" ToID="U108_SRU" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_101_PV_AG" TagName="101-PV-0075" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
         <GenericAttributes Number="9" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="101-PV-0075"/>
@@ -844,7 +838,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Hot lean amine cooled through 101-E-101 to Sea Water Cooler 101-E-103"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_101_LEAN_E101_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_101_E102" ToID="EQ_101_E103" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_101_E102" ToID="EQ_101_E103" FromNode="1" ToNode="2"/>
     </PipingNetworkSegment>
   </PipingNetworkSystem>
   <PipingNetworkSystem ID="P_101_E103_T101" TagName="10&quot;-AM.101.10044-B03N-N" ComponentClass="PipingNetworkSystem" ComponentClassURI="http://data.posccaesar.org/rdl/RDS270359">
@@ -862,7 +856,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Cooled lean amine into N2-blanketed Surge Tank"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_101_E103_T101_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_101_E103" ToID="EQ_101_T101" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_101_E103" ToID="EQ_101_T101" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_101_BV105" TagName="101-BV-1005" ComponentClass="Valve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416204">
         <GenericAttributes Number="8" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="101-BV-1005"/>
@@ -892,7 +886,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Suction line to HP Amine Pumps"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_101_T101_P101_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_101_T101" ToID="EQ_101_P101" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_101_T101" ToID="EQ_101_P101" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_101_BV106" TagName="101-BV-1006" ComponentClass="Valve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416204">
         <GenericAttributes Number="8" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="101-BV-1006"/>
@@ -922,7 +916,7 @@
       <GenericAttribute Name="Description" Format="string" Value="HP Lean Amine discharge to Amine Absorber"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_101_P101_C101_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_101_P101" ToID="EQ_101_C101" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_101_P101" ToID="EQ_101_C101" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_101_CHK001" TagName="101-CHK-1001" ComponentClass="CheckValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416294">
         <GenericAttributes Number="9" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="101-CHK-1001"/>
@@ -976,9 +970,9 @@
       <GenericAttribute Name="Setpoint" Format="string" Value="75 barg"/>
       <GenericAttribute Name="Description" Format="string" Value="Feed Gas KO Drum high pressure alarm &amp; trip"/>
     </GenericAttributes>
-    <Association Type="measures" ItemID="EQ_101_D101"/>
-    <Association Type="triggers_safety_trip" ItemID="V_101_ESDV0005"/>
-    <Association Type="triggers_safety_trip" ItemID="V_101_SDV0007"/>
+    <Association Type="refers to" ItemID="EQ_101_D101"/>
+    <Association Type="is logically connected to" ItemID="V_101_ESDV0005"/>
+    <Association Type="is logically connected to" ItemID="V_101_SDV0007"/>
   </ProcessInstrumentationFunction>
   <ProcessInstrumentationFunction ID="I_101_LT0007" TagName="101-LT-0007" ComponentClass="ProcessInstrumentationFunction" ComponentClassURI="http://sandbox.dexpi.org/rdl/ProcessInstrumentationFunction">
     <GenericAttributes Number="7" Set="DexpiAttributes">
@@ -990,9 +984,9 @@
       <GenericAttribute Name="SafetyLevel" Format="string" Value="SD3-101"/>
       <GenericAttribute Name="Description" Format="string" Value="101-D-101 LAHH trips feed; LALL closes SDV-0010 against gas blowby"/>
     </GenericAttributes>
-    <Association Type="measures" ItemID="EQ_101_D101"/>
-    <Association Type="triggers_safety_trip" ItemID="V_101_SDV0007"/>
-    <Association Type="triggers_safety_trip" ItemID="V_101_SDV0010"/>
+    <Association Type="refers to" ItemID="EQ_101_D101"/>
+    <Association Type="is logically connected to" ItemID="V_101_SDV0007"/>
+    <Association Type="is logically connected to" ItemID="V_101_SDV0010"/>
   </ProcessInstrumentationFunction>
   <ProcessInstrumentationFunction ID="I_101_LIC0006" TagName="101-LIC-0006" ComponentClass="ProcessInstrumentationFunction" ComponentClassURI="http://sandbox.dexpi.org/rdl/ProcessInstrumentationFunction">
     <GenericAttributes Number="6" Set="DexpiAttributes">
@@ -1003,8 +997,8 @@
       <GenericAttribute Name="Alarms" Format="string" Value="LAH, LAL"/>
       <GenericAttribute Name="Description" Format="string" Value="Condensate level control loop on 101-D-101"/>
     </GenericAttributes>
-    <Association Type="measures" ItemID="EQ_101_D101"/>
-    <Association Type="actuates" ItemID="V_101_LV0006"/>
+    <Association Type="refers to" ItemID="EQ_101_D101"/>
+    <Association Type="is connected to" ItemID="V_101_LV0006"/>
   </ProcessInstrumentationFunction>
   <ProcessInstrumentationFunction ID="I_101_PDT0028" TagName="101-PDT-0028" ComponentClass="ProcessInstrumentationFunction" ComponentClassURI="http://sandbox.dexpi.org/rdl/ProcessInstrumentationFunction">
     <GenericAttributes Number="6" Set="DexpiAttributes">
@@ -1015,7 +1009,7 @@
       <GenericAttribute Name="Alarms" Format="string" Value="PDAH"/>
       <GenericAttribute Name="Description" Format="string" Value="Absorber differential pressure for foaming / flooding detection"/>
     </GenericAttributes>
-    <Association Type="measures" ItemID="EQ_101_C101"/>
+    <Association Type="refers to" ItemID="EQ_101_C101"/>
   </ProcessInstrumentationFunction>
   <ProcessInstrumentationFunction ID="I_101_LIC0035" TagName="101-LIC-0035" ComponentClass="ProcessInstrumentationFunction" ComponentClassURI="http://sandbox.dexpi.org/rdl/ProcessInstrumentationFunction">
     <GenericAttributes Number="7" Set="DexpiAttributes">
@@ -1027,9 +1021,9 @@
       <GenericAttribute Name="SafetyLevel" Format="string" Value="SD3-101"/>
       <GenericAttribute Name="Description" Format="string" Value="Absorber sump LALL closes SDV-0030 to prevent 66 bara gas blowby into 8 bara Flash Drum 101-D-103"/>
     </GenericAttributes>
-    <Association Type="measures" ItemID="EQ_101_C101"/>
-    <Association Type="actuates" ItemID="V_101_LV0035"/>
-    <Association Type="triggers_safety_trip" ItemID="V_101_SDV0030"/>
+    <Association Type="refers to" ItemID="EQ_101_C101"/>
+    <Association Type="is connected to" ItemID="V_101_LV0035"/>
+    <Association Type="is logically connected to" ItemID="V_101_SDV0030"/>
   </ProcessInstrumentationFunction>
   <ProcessInstrumentationFunction ID="I_101_FIC0028" TagName="101-FIC-0028" ComponentClass="ProcessInstrumentationFunction" ComponentClassURI="http://sandbox.dexpi.org/rdl/ProcessInstrumentationFunction">
     <GenericAttributes Number="7" Set="DexpiAttributes">
@@ -1041,9 +1035,9 @@
       <GenericAttribute Name="SafetyLevel" Format="string" Value="SD3-101"/>
       <GenericAttribute Name="Description" Format="string" Value="Lean amine flow control &amp; low-low flow trip"/>
     </GenericAttributes>
-    <Association Type="measures" ItemID="P_101_P101_C101"/>
-    <Association Type="actuates" ItemID="V_101_FV_LEAN"/>
-    <Association Type="triggers_safety_trip" ItemID="V_101_SDV0029"/>
+    <Association Type="refers to" ItemID="P_101_P101_C101"/>
+    <Association Type="is connected to" ItemID="V_101_FV_LEAN"/>
+    <Association Type="is logically connected to" ItemID="V_101_SDV0029"/>
   </ProcessInstrumentationFunction>
   <ProcessInstrumentationFunction ID="I_101_TIC_C102" TagName="101-TIC-0070" ComponentClass="ProcessInstrumentationFunction" ComponentClassURI="http://sandbox.dexpi.org/rdl/ProcessInstrumentationFunction">
     <GenericAttributes Number="8" Set="DexpiAttributes">
@@ -1056,9 +1050,9 @@
       <GenericAttribute Name="Setpoint" Format="string" Value="135 degC"/>
       <GenericAttribute Name="Description" Format="string" Value="Regenerator reboiler temperature control prevents MDEA thermal degradation"/>
     </GenericAttributes>
-    <Association Type="measures" ItemID="EQ_101_C102"/>
-    <Association Type="measures" ItemID="EQ_101_E102"/>
-    <Association Type="actuates" ItemID="V_101_TV_SL"/>
+    <Association Type="refers to" ItemID="EQ_101_C102"/>
+    <Association Type="refers to" ItemID="EQ_101_E102"/>
+    <Association Type="is connected to" ItemID="V_101_TV_SL"/>
   </ProcessInstrumentationFunction>
   <ProcessInstrumentationFunction ID="I_101_PIC_C102" TagName="101-PIC-0075" ComponentClass="ProcessInstrumentationFunction" ComponentClassURI="http://sandbox.dexpi.org/rdl/ProcessInstrumentationFunction">
     <GenericAttributes Number="8" Set="DexpiAttributes">
@@ -1071,7 +1065,7 @@
       <GenericAttribute Name="Setpoint" Format="string" Value="3.5 barg"/>
       <GenericAttribute Name="Description" Format="string" Value="Regenerator overhead pressure control to SRU"/>
     </GenericAttributes>
-    <Association Type="measures" ItemID="EQ_101_D104"/>
-    <Association Type="actuates" ItemID="V_101_PV_AG"/>
+    <Association Type="refers to" ItemID="EQ_101_D104"/>
+    <Association Type="is connected to" ItemID="V_101_PV_AG"/>
   </ProcessInstrumentationFunction>
 </PlantModel>

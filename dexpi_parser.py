@@ -305,6 +305,9 @@ def parse_dexpi_xml(source: str | Path | bytes) -> DexpiPlantGraph:
         if lname == "PlantInformation":
             meta = dict(child.attrib)
             meta.update(_extract_generic_attrs(child))
+            meta.setdefault("UnitNumber", meta.get("ProjectCode", ""))
+            meta.setdefault("UnitName", meta.get("ModelName", ""))
+            meta.setdefault("UnitDescription", meta.get("ProjectDescription", ""))
             pg.metadata = meta
 
         elif lname == "Equipment":
@@ -383,11 +386,11 @@ def parse_dexpi_xml(source: str | Path | bytes) -> DexpiPlantGraph:
                     item_id = sub.attrib.get("ItemID", "")
                     if not item_id:
                         continue
-                    if atype == "measures":
+                    if atype in ("measures", "refers to"):
                         measures.append(item_id)
-                    elif atype == "actuates":
+                    elif atype in ("actuates", "is connected to"):
                         controls.append(item_id)
-                    elif atype == "triggers_safety_trip":
+                    elif atype in ("triggers_safety_trip", "is logically connected to"):
                         trips.append(item_id)
 
             inst_data = {

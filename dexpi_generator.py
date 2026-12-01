@@ -59,8 +59,8 @@ def _add_generic_attrs(parent: etree._Element, attrs: dict[str, Any], set_name: 
 
 
 def build_dexpi_xml(unit_spec: dict[str, Any]) -> etree._ElementTree:
-    """Create a DEXPI 1.3 / Proteus XML 4.1 PlantModel from a structured unit specification."""
-    root = etree.Element("PlantModel", nsmap=NSMAP)
+    """Create a Proteus XML 4.1 (DEXPI 1.3) PlantModel conforming to ProteusPIDSchema 4.1.xsd."""
+    root = etree.Element("PlantModel")
 
     info = etree.SubElement(
         root,
@@ -69,25 +69,17 @@ def build_dexpi_xml(unit_spec: dict[str, Any]) -> etree._ElementTree:
         ApplicationVersion="1.0",
         Discipline="PID",
         Is3D="no",
-        SchemaVersion="4.1.0",
+        SchemaVersion="4.1",
         Date="2026-12-01",
         Time="12:00:00",
-        OriginatingSystemName="SouthPars-6340S-DEXPI-Exporter",
+        OriginatingSystem="DEXPI-PHA",
+        Units="Metre",
         ProjectName="South Pars Gas Field Development Phases 9 & 10 (6340S)",
-        UnitNumber=unit_spec["unit_number"],
-        UnitName=unit_spec["unit_name"],
+        ProjectCode=unit_spec["unit_number"],
+        ModelName=unit_spec["unit_name"],
+        ProjectDescription=unit_spec["description"],
     )
-    etree.SubElement(info, "UnitsOfMeasure", Pressure="barg", Temperature="degC", Diameter="inch")
-    _add_generic_attrs(
-        info,
-        {
-            "UnitDescription": unit_spec["description"],
-            "Trains": unit_spec.get("trains", "4"),
-            "ReferenceDrawings": ", ".join(unit_spec.get("drawings", [])),
-            "HazardsSummary": unit_spec.get("hazards_summary", ""),
-        },
-        set_name="UnitMetadata",
-    )
+    etree.SubElement(info, "UnitsOfMeasure", Pressure="barg", Temperature="degC")
 
     # 1. Equipment
     for eq in unit_spec["equipment"]:
@@ -167,8 +159,8 @@ def build_dexpi_xml(unit_spec: dict[str, Any]) -> etree._ElementTree:
             "Connection",
             FromID=pipe["from_id"],
             ToID=pipe["to_id"],
-            FromNode=pipe.get("from_nozzle", "OUT"),
-            ToNode=pipe.get("to_nozzle", "IN"),
+            FromNode="1",
+            ToNode="2",
         )
         for comp in pipe.get("components", []):
             comp_class = comp.get("class", "Valve")
@@ -224,11 +216,11 @@ def build_dexpi_xml(unit_spec: dict[str, Any]) -> etree._ElementTree:
             },
         )
         for target_id in inst.get("measures", []):
-            etree.SubElement(i_el, "Association", Type="measures", ItemID=target_id)
+            etree.SubElement(i_el, "Association", Type="refers to", ItemID=target_id)
         for target_id in inst.get("controls", []):
-            etree.SubElement(i_el, "Association", Type="actuates", ItemID=target_id)
+            etree.SubElement(i_el, "Association", Type="is connected to", ItemID=target_id)
         for target_id in inst.get("trips", []):
-            etree.SubElement(i_el, "Association", Type="triggers_safety_trip", ItemID=target_id)
+            etree.SubElement(i_el, "Association", Type="is logically connected to", ItemID=target_id)
 
     return etree.ElementTree(root)
 

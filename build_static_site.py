@@ -588,6 +588,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <input id="llmApiKey" type="password" placeholder="API Key (in memory only)" />
         </div>
       </div>
+
+      <div class="rail-box" style="border-inline-start:3px solid var(--black); font-size:11px; color:var(--muted); line-height:1.45;">
+        <strong style="color:var(--black); display:block; margin-bottom:2px;">Engineering Notice</strong>
+        Research &amp; decision-support prototype. Automated HAZOP, MOC, and LOTO outputs do not replace a formal PHA workshop, Process Safety Engineer review, or approved Permit-to-Work.
+      </div>
     </aside>
 
     <!-- Pure-White Engineering Workspace -->
@@ -842,6 +847,9 @@ function parseDexpiXml(xmlText) {
       const m = {};
       for (const a of el.attributes) m[a.name] = a.value;
       Object.assign(m, getGenericAttrs(el));
+      if (!m.UnitNumber && m.ProjectCode) m.UnitNumber = m.ProjectCode;
+      if (!m.UnitName && m.ModelName) m.UnitName = m.ModelName;
+      if (!m.UnitDescription && m.ProjectDescription) m.UnitDescription = m.ProjectDescription;
       plant.metadata = m;
     } else if (ln === "Equipment") {
       const id = el.getAttribute("ID") || el.getAttribute("TagName");
@@ -881,9 +889,9 @@ function parseDexpiXml(xmlText) {
         if (sub.localName === "Association") {
           const t = sub.getAttribute("Type");
           const item = sub.getAttribute("ItemID");
-          if (t === "measures") measures.push(item);
-          else if (t === "actuates") controls.push(item);
-          else if (t === "triggers_safety_trip") trips.push(item);
+          if (t === "measures" || t === "refers to") measures.push(item);
+          else if (t === "actuates" || t === "is connected to") controls.push(item);
+          else if (t === "triggers_safety_trip" || t === "is logically connected to") trips.push(item);
         }
       }
       plant.instrumentation[id] = { id, tag, measures, controls, trips, ...ga };

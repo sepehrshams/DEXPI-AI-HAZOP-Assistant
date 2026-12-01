@@ -227,6 +227,84 @@ def _normalize_ocr_text(text: str) -> str:
     return t
 
 
+_OCR_DIGIT_MAP = str.maketrans({"O": "0", "Q": "0", "D": "0", "I": "1", "L": "1", "|": "1", "!": "1", "S": "5", "B": "8", "Z": "2"})
+
+
+def _fix_digits(s: str) -> str:
+    """Convert common OCR letter/digit confusions inside a token that should be numeric."""
+    return s.upper().translate(_OCR_DIGIT_MAP)
+
+
+def _repair_equipment_tags(line: str) -> str:
+    """Repair OCR-garbled equipment tags such as 'IOI-D-lOl' -> '101-D-101'."""
+    def fix(m: re.Match) -> str:
+        return f"{_fix_digits(m.group(1))}-{m.group(2)}-{_fix_digits(m.group(3))}{m.group(4) or ''}"
+    return re.sub(r"\b([0-9IOL|]{3})\s*-\s*([A-Z])\s*-\s*([0-9IOL|]{3})([A-C](?:/[A-C])*)?\b", fix, line)
+
+
+# Function letters that appear inside ISA bubbles with the loop number stacked underneath
+_BUBBLE_VALVES = {"ESDV", "SDV", "BDV", "PSV", "PRV", "TSV", "MOV", "KV", "XV", "PCV", "LV", "PV", "FV", "TV", "RO"}
+_BUBBLE_INTERLOCKS = {"ESD1", "SD2", "SD3", "EDP1", "USS"}
+_BUBBLE_INSTRUMENTS = {
+    "PT", "PI", "PG", "PA", "PIC", "PDT", "PDG", "PDI", "LT", "LI", "LG", "LA", "LIC",
+    "FT", "FI", "FIC", "TT", "TI", "TG", "TIC", "AI", "AE", "GD", "CC", "ER",
+}
+
+
+def _pair_bubble_tags(tokens: list[dict[str, Any]]) -> list[tuple[str, str, dict[str, int]]]:
+    """
+    ISA-5.1 bubbles print the function letters on one row and the loop number on the
+    row below (e.g. 'PSV' over '0006'). OCR returns them as separate words, so pair each
+    function word with the nearest numeric word directly beneath it.
+    Returns a list of (function, number, bbox).
+    """
+    words: list[dict[str, Any]] = []
+    for tok in tokens:
+        for w in tok.get("words", []) or []:
+            txt = _normalize_ocr_text(str(w.get("text", ""))).strip(".,:;()[]")
+            if txt:
+                words.append({"t": txt, "x": w["x"], "y": w["y"], "w": max(1, w["w"]), "h": max(1, w["h"])})
+
+    funcs = _BUBBLE_VALVES | _BUBBLE_INTERLOCKS | _BUBBLE_INSTRUMENTS
+    numeric = []
+    for w in words:
+        cand = _fix_digits(w["t"])
+        if re.fullmatch(r"\d{3,4}[A-D]?", cand) or re.fullmatch(r"\d{2,3}[A-D]?", cand):
+            numeric.append({**w, "num": cand})
+
+    pairs: list[tuple[str, str, dict[str, int]]] = []
+    used: set[int] = set()
+    for f in words:
+        func = f["t"]
+        if func not in funcs:
+            continue
+        fcx = f["x"] + f["w"] / 2
+        best, best_d = None, 1e9
+        for idx, n in enumerate(numeric):
+            if idx in used:
+                continue
+            ncx = n["x"] + n["w"] / 2
+            dy = n["y"] - (f["y"] + f["h"])
+            if -0.4 * f["h"] <= dy <= 1.6 * f["h"] and abs(ncx - fcx) <= max(f["w"], n["w"]) * 0.9:
+                d = abs(ncx - fcx) + abs(dy)
+                if d < best_d:
+                    best, best_d = idx, d
+        if best is None:
+            continue
+        n = numeric[best]
+        num = n["num"]
+        # Interlock numbers are 3-digit (e.g. SD2-101); loop numbers are 4-digit (e.g. PSV-0006)
+        if func in _BUBBLE_INTERLOCKS and not re.fullmatch(r"\d{3}", num):
+            continue
+        if func not in _BUBBLE_INTERLOCKS and not re.fullmatch(r"\d{4}[A-D]?", num):
+            continue
+        used.add(best)
+        x0, y0 = min(f["x"], n["x"]), f["y"]
+        x1, y1 = max(f["x"] + f["w"], n["x"] + n["w"]), n["y"] + n["h"]
+        pairs.append((func, num, {"x": x0, "y": y0, "w": x1 - x0, "h": y1 - y0}))
+    return pairs
+
+
 def _extract_symbols_from_tokens(tokens: list[dict[str, Any]], native_text: str, filename: str) -> dict[str, Any]:
     """
     Classify OCR tokens + native PDF text against the South Pars 6340S Legend & ISA-5.1
@@ -261,7 +339,7 @@ def _extract_symbols_from_tokens(tokens: list[dict[str, Any]], native_text: str,
     scan_items.append({"line": filename, "x": 0, "y": 0, "w": 0, "h": 0})
 
     for tok in scan_items:
-        raw_line = _normalize_ocr_text(tok.get("line", ""))
+        raw_line = _repair_equipment_tags(_normalize_ocr_text(tok.get("line", "")))
         if not raw_line:
             continue
         all_text_parts.append(raw_line)
@@ -392,6 +470,40 @@ def _extract_symbols_from_tokens(tokens: list[dict[str, Any]], native_text: str,
                     detected_temps.append(v)
             except ValueError:
                 pass
+
+    # 8. Bubble-aware pairing: function letters + loop number stacked underneath
+    for func, num, bbox in _pair_bubble_tags(tokens):
+        if func in _BUBBLE_VALVES:
+            tag = f"{func}-{num}"
+            meta = SAFETY_VALVE_SYMBOLS.get(func)
+            if meta:
+                detected_safety_valves[tag] = {
+                    "tag": tag, "symbol": func, "category": meta["category"], "name_fa": meta["fa"],
+                    "name_en": meta["en"], "safety_role": meta["safety_role"],
+                    "dexpi_class": meta.get("dexpi_class", "Valve"), "bbox": bbox,
+                }
+        elif func in _BUBBLE_INTERLOCKS:
+            tag = f"{func}-{num}"
+            meta = INTERLOCK_SYMBOLS.get(func)
+            if meta:
+                detected_interlocks[tag] = {
+                    "tag": tag, "category": "SIS / Safety Interlock", "name_fa": meta["fa"],
+                    "name_en": meta["en"], "safety_role": meta["safety_role"], "bbox": bbox,
+                }
+        else:
+            tag = f"{func}-{num}"
+            meta = INSTRUMENT_SYMBOLS.get(func)
+            if meta:
+                detected_instruments[tag] = {
+                    "tag": tag, "symbol": func, "category": "Instrumentation", "variable": meta["var"],
+                    "name_fa": meta["fa"], "safety_role": meta["role"], "bbox": bbox,
+                }
+
+    # Drop bare type-only entries (e.g. 'PSV') when a numbered instance of that type exists
+    for store in (detected_safety_valves, detected_interlocks, detected_instruments):
+        numbered_types = {k.split("-")[0] for k in store if "-" in k}
+        for k in [k for k in store if "-" not in k and k in numbered_types]:
+            del store[k]
 
     full_corpus = "\n".join(all_text_parts)
 

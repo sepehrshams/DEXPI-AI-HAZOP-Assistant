@@ -1,13 +1,7 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<PlantModel xmlns="http://www.proteusxml.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <PlantInformation Application="DEXPI-AI-HAZOP" ApplicationVersion="1.0" Discipline="PID" Is3D="no" SchemaVersion="4.1.0" Date="2026-12-01" Time="12:00:00" OriginatingSystemName="SouthPars-6340S-DEXPI-Exporter" ProjectName="South Pars Gas Field Development Phases 9 &amp; 10 (6340S)" UnitNumber="105" UnitName="Ethane Recovery (Cryogenic NGL / Turbo-Expander)">
-    <UnitsOfMeasure Pressure="barg" Temperature="degC" Diameter="inch"/>
-    <GenericAttributes Number="4" Set="UnitMetadata">
-      <GenericAttribute Name="UnitDescription" Format="string" Value="Cools dry sweet gas to -35 degC in 36.1 MW Aluminum Cold Box (105-E-101), expands vapor through Turbo-Expander (105-X-101) to -66.5 degC / 30.4 bara, separates Sales Gas (93.3% CH4) overhead from C2+ liquids in Demethanizer (105-C-101 at -87 degC), and splits Ethane Cut (91.8% C2 to Unit 116) from C3+ NGL (to Unit 107) in Deethanizer (105-C-102)."/>
-      <GenericAttribute Name="Trains" Format="string" Value="4 Identical Trains (Train 1 modeled)"/>
-      <GenericAttribute Name="ReferenceDrawings" Format="string" Value="PFD-6340S-105-0020-0001-Rev.10, PID-6340S-105-0030-0101-Rev.11, PID-6340S-105-0030-0103-Rev.10"/>
-      <GenericAttribute Name="HazardsSummary" Format="string" Value="Cryogenic temperatures (-87 degC, brittle fracture of carbon steel if cold liquid enters warm lines), CO2 freeze-out in Demethanizer, Cold Box aluminum thermal shock / perlite box gas leak (monitored by GD), Turbo-Expander overspeed / compressor surge, JT Upset mode transition."/>
-    </GenericAttributes>
+<PlantModel>
+  <PlantInformation Application="DEXPI-AI-HAZOP" ApplicationVersion="1.0" Discipline="PID" Is3D="no" SchemaVersion="4.1" Date="2026-12-01" Time="12:00:00" OriginatingSystem="DEXPI-PHA" Units="Metre" ProjectName="South Pars Gas Field Development Phases 9 &amp; 10 (6340S)" ProjectCode="105" ModelName="Ethane Recovery (Cryogenic NGL / Turbo-Expander)" ProjectDescription="Cools dry sweet gas to -35 degC in 36.1 MW Aluminum Cold Box (105-E-101), expands vapor through Turbo-Expander (105-X-101) to -66.5 degC / 30.4 bara, separates Sales Gas (93.3% CH4) overhead from C2+ liquids in Demethanizer (105-C-101 at -87 degC), and splits Ethane Cut (91.8% C2 to Unit 116) from C3+ NGL (to Unit 107) in Deethanizer (105-C-102).">
+    <UnitsOfMeasure Pressure="barg" Temperature="degC"/>
   </PlantInformation>
   <Equipment ID="U104_SRC" TagName="UNIT-104-DRY-GAS" ComponentClass="PackageUnit" ComponentClassURI="http://sandbox.dexpi.org/rdl/PackageUnit">
     <GenericAttributes Number="9" Set="DexpiAttributes">
@@ -264,7 +258,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Dehydrated feed gas from Unit 104 into Cold Box"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_105_FEED_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="U104_SRC" ToID="EQ_105_E101" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="U104_SRC" ToID="EQ_105_E101" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_105_ESDV0001" TagName="105-ESDV-0001" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
         <GenericAttributes Number="10" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="105-ESDV-0001"/>
@@ -310,7 +304,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Chilled -35 degC gas from Cold Box to Feed Flash KO Drum"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_105_E101_D101_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_105_E101" ToID="EQ_105_D101" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_105_E101" ToID="EQ_105_D101" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_105_PSV_CB" TagName="105-PSV-0010" ComponentClass="SafetyValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416564">
         <GenericAttributes Number="10" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="105-PSV-0010"/>
@@ -342,7 +336,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Cold vapor feed to Turbo-Expander 105-X-101 (and parallel JT bypass PV-0041C/D)"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_105_D101_X101_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_105_D101" ToID="EQ_105_X101" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_105_D101" ToID="EQ_105_X101" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_105_SDV0041" TagName="105-SDV-0041" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
         <GenericAttributes Number="10" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="105-SDV-0041"/>
@@ -388,7 +382,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Expanded -66.5 degC two-phase stream to Demethanizer tray 24"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_105_X101_C101_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_105_X101" ToID="EQ_105_C101" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_105_X101" ToID="EQ_105_C101" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_105_BV_X101_OUT" TagName="105-BV-0046" ComponentClass="Valve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416204">
         <GenericAttributes Number="8" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="105-BV-0046"/>
@@ -418,7 +412,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Feed Flash KO liquid expanded via LV valve to Demethanizer tray 17"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_105_D101_LIQ_C101_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_105_D101" ToID="EQ_105_C101" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_105_D101" ToID="EQ_105_C101" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_105_LV_D101" TagName="105-LV-0020" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
         <GenericAttributes Number="9" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="105-LV-0020"/>
@@ -449,7 +443,7 @@
       <GenericAttribute Name="Description" Format="string" Value="-87 degC Demethanizer overhead sales gas back through Cold Box (105-E-102/101)"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_105_C101_OVHD_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_105_C101" ToID="EQ_105_E101" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_105_C101" ToID="EQ_105_E101" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_105_PSV_C101" TagName="105-PSV-0060" ComponentClass="SafetyValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416564">
         <GenericAttributes Number="10" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="105-PSV-0060"/>
@@ -481,7 +475,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Warmed lean sales gas to Treated Gas Compressor 105-K-101 suction"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_105_CB_K101_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_105_E101" ToID="EQ_105_K101" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_105_E101" ToID="EQ_105_K101" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_105_MOV0051" TagName="105-MOV-0051" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
         <GenericAttributes Number="8" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="105-MOV-0051"/>
@@ -511,7 +505,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Compressed Sales Gas to Unit 106 Export Gas Compression"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_105_K101_U106_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_105_K101" ToID="U106_EXPORT" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_105_K101" ToID="U106_EXPORT" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_105_CHK_K101" TagName="105-CHK-0055" ComponentClass="CheckValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416294">
         <GenericAttributes Number="8" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="105-CHK-0055"/>
@@ -569,7 +563,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Demethanizer bottom reboiler circuit (LP Steam)"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_105_C101_E103_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_105_C101" ToID="EQ_105_E103" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_105_C101" ToID="EQ_105_E103" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_105_TV_E103" TagName="105-TV-0070" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
         <GenericAttributes Number="9" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="105-TV-0070"/>
@@ -600,7 +594,7 @@
       <GenericAttribute Name="Description" Format="string" Value="C2+ NGL bottom liquid to Deethanizer Transfer Pumps"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_105_C101_P101_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_105_C101" ToID="EQ_105_P101" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_105_C101" ToID="EQ_105_P101" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_105_BV_P101" TagName="105-BV-0072" ComponentClass="Valve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416204">
         <GenericAttributes Number="8" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="105-BV-0072"/>
@@ -630,7 +624,7 @@
       <GenericAttribute Name="Description" Format="string" Value="C2+ feed into Deethanizer tray 27/28"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_105_P101_C102_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_105_P101" ToID="EQ_105_C102" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_105_P101" ToID="EQ_105_C102" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_105_LV_C101" TagName="105-LV-0075" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
         <GenericAttributes Number="9" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="105-LV-0075"/>
@@ -661,7 +655,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Deethanizer overhead Ethane vapor to Propane Condenser"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_105_C102_E105_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_105_C102" ToID="EQ_105_E105" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_105_C102" ToID="EQ_105_E105" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_105_PSV_C102" TagName="105-PSV-0080" ComponentClass="SafetyValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416564">
         <GenericAttributes Number="10" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="105-PSV-0080"/>
@@ -693,7 +687,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Condensed ethane + vapor to Reflux Drum"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_105_E105_D102_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_105_E105" ToID="EQ_105_D102" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_105_E105" ToID="EQ_105_D102" FromNode="1" ToNode="2"/>
     </PipingNetworkSegment>
   </PipingNetworkSystem>
   <PipingNetworkSystem ID="P_105_D102_E106" TagName="8&quot;-G.105.10044-D46-C" ComponentClass="PipingNetworkSystem" ComponentClassURI="http://data.posccaesar.org/rdl/RDS270359">
@@ -711,7 +705,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Ethane vapor product to Ethane Heater"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_105_D102_E106_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_105_D102" ToID="EQ_105_E106" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_105_D102" ToID="EQ_105_E106" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_105_PV_C102" TagName="105-PV-0085" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
         <GenericAttributes Number="9" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="105-PV-0085"/>
@@ -742,7 +736,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Warmed Ethane Cut (91.8% C2) exported to Unit 116"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_105_E106_U116_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_105_E106" ToID="U116_ETHANE" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_105_E106" ToID="U116_ETHANE" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_105_SDV_ETH" TagName="105-SDV-0088" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
         <GenericAttributes Number="10" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="105-SDV-0088"/>
@@ -774,7 +768,7 @@
       <GenericAttribute Name="Description" Format="string" Value="C3+ NGL product from Deethanizer bottom (via 105-E-104) to Unit 107"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_105_C102_U107_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_105_C102" ToID="U107_NGL" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_105_C102" ToID="U107_NGL" FromNode="1" ToNode="2"/>
       <PipingComponent ID="V_105_LV_C102" TagName="105-LV-0090" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
         <GenericAttributes Number="9" Set="DexpiAttributes">
           <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="105-LV-0090"/>
@@ -817,7 +811,7 @@
       <GenericAttribute Name="Description" Format="string" Value="Cryogenic relief &amp; blowdown header to HP Cold Flare FC9"/>
     </GenericAttributes>
     <PipingNetworkSegment ID="P_105_FLARE_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
-      <Connection FromID="EQ_105_E101" ToID="FLARE_FC9" FromNode="OUT" ToNode="IN"/>
+      <Connection FromID="EQ_105_E101" ToID="FLARE_FC9" FromNode="1" ToNode="2"/>
     </PipingNetworkSegment>
   </PipingNetworkSystem>
   <ProcessInstrumentationFunction ID="I_105_GD5406" TagName="105-GD-5406" ComponentClass="ProcessInstrumentationFunction" ComponentClassURI="http://sandbox.dexpi.org/rdl/ProcessInstrumentationFunction">
@@ -830,8 +824,8 @@
       <GenericAttribute Name="SafetyLevel" Format="string" Value="F&amp;G/ESD1-105"/>
       <GenericAttribute Name="Description" Format="string" Value="Hydrocarbon gas detector on Cold Box perlite casing vent detects internal aluminum core leak"/>
     </GenericAttributes>
-    <Association Type="measures" ItemID="EQ_105_E101"/>
-    <Association Type="triggers_safety_trip" ItemID="V_105_ESDV0001"/>
+    <Association Type="refers to" ItemID="EQ_105_E101"/>
+    <Association Type="is logically connected to" ItemID="V_105_ESDV0001"/>
   </ProcessInstrumentationFunction>
   <ProcessInstrumentationFunction ID="I_105_PT0041" TagName="105-PT-0041A/B/C" ComponentClass="ProcessInstrumentationFunction" ComponentClassURI="http://sandbox.dexpi.org/rdl/ProcessInstrumentationFunction">
     <GenericAttributes Number="8" Set="DexpiAttributes">
@@ -844,8 +838,8 @@
       <GenericAttribute Name="SafetyLevel" Format="string" Value="SD3-105"/>
       <GenericAttribute Name="Description" Format="string" Value="2oo3 pressure transmitters controlling JT bypass valves PV-0041C/D on expander trip"/>
     </GenericAttributes>
-    <Association Type="measures" ItemID="P_105_D101_X101"/>
-    <Association Type="actuates" ItemID="V_105_PV0041"/>
+    <Association Type="refers to" ItemID="P_105_D101_X101"/>
+    <Association Type="is connected to" ItemID="V_105_PV0041"/>
   </ProcessInstrumentationFunction>
   <ProcessInstrumentationFunction ID="I_105_UCP" TagName="105-XK-101 (UCP)" ComponentClass="ProcessInstrumentationFunction" ComponentClassURI="http://sandbox.dexpi.org/rdl/ProcessInstrumentationFunction">
     <GenericAttributes Number="7" Set="DexpiAttributes">
@@ -857,9 +851,9 @@
       <GenericAttribute Name="SafetyLevel" Format="string" Value="SD3-105"/>
       <GenericAttribute Name="Description" Format="string" Value="Expander/Compressor UCP handles overspeed, bearing vibration, and anti-surge protection"/>
     </GenericAttributes>
-    <Association Type="measures" ItemID="EQ_105_X101"/>
-    <Association Type="measures" ItemID="EQ_105_K101"/>
-    <Association Type="triggers_safety_trip" ItemID="V_105_SDV0041"/>
+    <Association Type="refers to" ItemID="EQ_105_X101"/>
+    <Association Type="refers to" ItemID="EQ_105_K101"/>
+    <Association Type="is logically connected to" ItemID="V_105_SDV0041"/>
   </ProcessInstrumentationFunction>
   <ProcessInstrumentationFunction ID="I_105_TT_CB" TagName="105-TT-0006" ComponentClass="ProcessInstrumentationFunction" ComponentClassURI="http://sandbox.dexpi.org/rdl/ProcessInstrumentationFunction">
     <GenericAttributes Number="8" Set="DexpiAttributes">
@@ -872,8 +866,8 @@
       <GenericAttribute Name="Setpoint" Format="string" Value="-100 degC"/>
       <GenericAttribute Name="Description" Format="string" Value="Cryogenic low temperature protection against CO2 freeze-out and thermal shock"/>
     </GenericAttributes>
-    <Association Type="measures" ItemID="EQ_105_E101"/>
-    <Association Type="measures" ItemID="EQ_105_C101"/>
+    <Association Type="refers to" ItemID="EQ_105_E101"/>
+    <Association Type="refers to" ItemID="EQ_105_C101"/>
   </ProcessInstrumentationFunction>
   <ProcessInstrumentationFunction ID="I_105_TT_K101" TagName="105-TT-0054" ComponentClass="ProcessInstrumentationFunction" ComponentClassURI="http://sandbox.dexpi.org/rdl/ProcessInstrumentationFunction">
     <GenericAttributes Number="8" Set="DexpiAttributes">
@@ -886,7 +880,7 @@
       <GenericAttribute Name="Setpoint" Format="string" Value="0 / 85 degC"/>
       <GenericAttribute Name="Description" Format="string" Value="Protects carbon-steel downstream export piping from cryogenic gas ingress (brittle fracture)"/>
     </GenericAttributes>
-    <Association Type="measures" ItemID="EQ_105_K101"/>
-    <Association Type="triggers_safety_trip" ItemID="V_105_ESDV0055"/>
+    <Association Type="refers to" ItemID="EQ_105_K101"/>
+    <Association Type="is logically connected to" ItemID="V_105_ESDV0055"/>
   </ProcessInstrumentationFunction>
 </PlantModel>
