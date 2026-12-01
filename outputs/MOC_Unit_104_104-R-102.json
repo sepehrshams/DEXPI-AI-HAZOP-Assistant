@@ -1,0 +1,64 @@
+{
+  "engine": "offline_dexpi_graph_engine",
+  "target_tag": "104-R-102",
+  "change_classification": "Temporary",
+  "overall_risk_level": "CRITICAL",
+  "upstream_tags": [
+    "104-E-103",
+    "104-F-101A/B",
+    "104-R-101A/B/C"
+  ],
+  "downstream_tags": [
+    "104-F-102",
+    "UNIT-105-COLD-BOX"
+  ],
+  "affected_lines": [
+    "24\"-G.104.10042-F01-N",
+    "24\"-G.104.10044-F01-N"
+  ],
+  "executive_summary": "تحلیل MOC برای «Temporary Bypass» روی تجهیز 104-R-102 (Mercury Guard Reactor) با سطح ریسک کلی CRITICAL. تعداد 3 حوزه تخصصی و 2 تجهیز پایین‌دست در گراف DEXPI تحت تأثیر شناسایی شدند.",
+  "impacted_areas": [
+    {
+      "discipline": "Relief / Flare",
+      "severity": "MEDIUM",
+      "finding": "فشار پیشنهادی (62.0 bara) در محدوده طراحی 82.0 barg قرار دارد، اما محاسبه مجدد ظرفیت PSVها و افت فشار خطوط پایین‌دست الزامی است.",
+      "affected_tags": [
+        "104-R-102"
+      ]
+    },
+    {
+      "discipline": "Process Safety / LOPA Barrier",
+      "severity": "CRITICAL",
+      "finding": "بای‌پس یا غیرفعال‌سازی 104-R-102 یک لایه حفاظتی/فرایندی حیاتی را حذف می‌کند. در صورت عبور جیوه از 104-R-102، کلدباکس آلومینیومی 105-E-101 دچار تردی فلز مایع (LME) و پارگی فاجعه‌بار می‌شود!",
+      "affected_tags": [
+        "104-R-102",
+        "104-F-102",
+        "UNIT-105-COLD-BOX"
+      ]
+    },
+    {
+      "discipline": "Process Topology Propagation (DEXPI Graph)",
+      "severity": "MEDIUM",
+      "finding": "بر اساس پیمایش گراف DEXPI، تغییر در 104-R-102 به صورت مستقیم بر 3 تجهیز بالادست (104-E-103, 104-F-101A/B, 104-R-101A/B/C) و 2 تجهیز پایین‌دست (104-F-102, UNIT-105-COLD-BOX) اثر می‌گذارد.",
+      "affected_tags": [
+        "104-E-103",
+        "104-F-101A/B",
+        "104-R-101A/B/C",
+        "104-F-102",
+        "UNIT-105-COLD-BOX"
+      ]
+    }
+  ],
+  "mandatory_actions_before_startup": [
+    "به‌روزرسانی نقشه‌های P&ID، مدل DEXPI و ماتریس Cause & Effect برای 104-R-102 و خطوط متصل",
+    "انجام بازبینی HAZOP / LOPA متمرکز بر نود تغییریافته و تایید کفایت PSVها",
+    "اجرای چک‌لیست ایمنی پیش از راه‌اندازی (PSSR) و آموزش اپراتورهای اتاق کنترل (PCS)"
+  ],
+  "required_approvals": [
+    "Plant Manager / Technical Authority (Mandatory for CRITICAL MOC)",
+    "Process Engineering Lead",
+    "Process Safety / HSE Manager",
+    "Instrumentation & SIS Lead",
+    "Operations Superintendent"
+  ]
+}

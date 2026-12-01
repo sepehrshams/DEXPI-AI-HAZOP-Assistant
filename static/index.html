@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEXPI + Vision AI-Assisted PHA — P&amp;ID Recognition | HAZOP | MOC | Isolation</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #111b2e;
+      --panel2: #17233b;
+      --border: #253657;
+      --text: #e6eefb;
+      --muted: #93a7c8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #172554 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; color: #fff; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--accent); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, input, textarea, button {
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    button {
+      cursor: pointer;
+      background: #1d4ed8;
+      border-color: #2563eb;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+    button:hover { filter: brightness(1.12); }
+    button.secondary { background: var(--panel2); border-color: var(--border); }
+    button.success { background: #15803d; border-color: #16a34a; }
+    button.warn { background: #b45309; border-color: #d97706; }
+
+    .container { max-width: 1460px; margin: 0 auto; padding: 16px 20px 44px; }
+    .upload-hero {
+      background: linear-gradient(135deg, rgba(30,58,138,0.35), rgba(15,23,42,0.9));
+      border: 2px dashed #38bdf8;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      transition: 0.2s;
+    }
+    .upload-hero.dragover { background: rgba(56,189,248,0.16); border-color: #22c55e; }
+    .upload-hero h2 { margin: 0 0 4px; font-size: 16px; color: #fff; }
+    .upload-hero p { margin: 0; font-size: 12.5px; color: var(--muted); }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .stat-card .label { font-size: 11px; color: var(--muted); }
+    .stat-card .value { font-size: 20px; font-weight: 700; color: var(--accent); }
+
+    .graph-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .graph-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .legend-pills { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
+    .pill { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    #graphWrap {
+      width: 100%;
+      overflow-x: auto;
+      background: #080e1a;
+      border: 1px solid #1e2d4a;
+      border-radius: 10px;
+      padding: 6px;
+    }
+    #eqInspector {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: var(--panel2);
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 10px;
+    }
+    .tab-btn.active {
+      background: #1e3a8a;
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .tab-content {
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .tab-content.active { display: block; }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 9px;
+      vertical-align: top;
+      text-align: right;
+    }
+    html[dir="ltr"] th, html[dir="ltr"] td { text-align: left; }
+    th { background: #162440; color: var(--accent); font-weight: 600; }
+    tr:nth-child(even) { background: rgba(255,255,255,0.015); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-LOW { background: rgba(34,197,94,0.18); color: #4ade80; border: 1px solid #22c55e; }
+    .badge-MEDIUM { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid #f59e0b; }
+    .badge-HIGH { background: rgba(249,115,22,0.2); color: #fb923c; border: 1px solid #f97316; }
+    .badge-CRITICAL { background: rgba(239,68,68,0.22); color: #f87171; border: 1px solid #ef4444; }
+    .code-tag {
+      font-family: Consolas, monospace;
+      background: #0d1629;
+      border: 1px solid #26395c;
+      color: #7dd3fc;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 11.5px;
+      display: inline-block;
+      margin: 2px;
+      direction: ltr;
+    }
+    .card {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 15px;
+      margin-bottom: 10px;
+    }
+    .warning-box {
+      background: rgba(239,68,68,0.12);
+      border: 1px solid #ef4444;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      color: #fecaca;
+      font-size: 13px;
+    }
+    .rec-box {
+      background: rgba(34,197,94,0.10);
+      border: 1px solid #22c55e;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      color: #dcfce7;
+      font-size: 13px;
+    }
+    .annotated-img {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: zoom-in;
+    }
+    pre {
+      background: #070d19;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      max-height: 460px;
+      overflow: auto;
+      font-size: 12px;
+      direction: ltr;
+      text-align: left;
+      color: #bae6fd;
+    }
+    .llm-drawer {
+      background: #0f1a30;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .llm-drawer.open { display: block; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+    ul { margin: 4px 0; padding-inline-start: 18px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>DEXPI + Vision AI-Assisted Process Safety Platform (PHA)</h1>
+      <p>تشخیص خودکار نمادهای P&amp;ID از عکس/PDF + شرح فرایند، خطرات و پیشنهادها + DEXPI + HAZOP / MOC / Isolation Plan</p>
+    </div>
+    <div class="toolbar">
+      <select id="modelSelect" title="Select DEXPI Unit"></select>
+      <label style="cursor:pointer; background:#17233b; border:1px solid #253657; border-radius:8px; padding:7px 11px; font-size:13px;">
+        آپلود DEXPI XML
+        <input id="xmlUpload" type="file" accept=".xml" style="display:none" />
+      </label>
+      <select id="langSelect">
+        <option value="fa">فارسی + تگ‌های انگلیسی</option>
+        <option value="en">English</option>
+      </select>
+      <button class="secondary" onclick="toggleLLMDrawer()">تنظیمات Vision/LLM</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Optional Live LLM / Vision LLM Config Drawer -->
+    <div id="llmDrawer" class="llm-drawer">
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+        <strong>موتور هوش مصنوعی (Vision &amp; LLM):</strong>
+        <select id="llmMode">
+          <option value="offline">آفلاین — بینایی ماشین OpenCV + OCR + Legend 6340S + گراف DEXPI (بدون API Key)</option>
+          <option value="live">آنلاین — Live Multimodal Vision LLM (GPT-4o / Gemini / Ollama Qwen-VL / LLaVA)</option>
+        </select>
+        <input id="llmBaseUrl" type="text" placeholder="Base URL (مثلاً http://localhost:11434/v1 برای Ollama)" style="min-width:270px;" />
+        <input id="llmModel" type="text" value="gpt-4o-mini" placeholder="Model (gpt-4o / qwen2.5vl)" style="width:170px;" />
+        <input id="llmApiKey" type="password" placeholder="API Key (در حالت آنلاین)" style="width:200px;" />
+      </div>
+    </div>
+
+    <!-- HERO: Upload P&ID Image or PDF -->
+    <div id="dropZone" class="upload-hero">
+      <div>
+        <h2>آپلود عکس نقشه (PNG / JPG) یا فایل PDF نقشه P&amp;ID / PFD</h2>
+        <p>فایل نقشه را اینجا بکشید و رها کنید یا انتخاب نمایید تا تمام نمادهای تجهیزات و ایمنی (`ESDV/SDV/BDV/PSV/KV/PT/LT/ESD1...`) تشخیص داده شوند، فرایند و خطرات و پیشنهادها شرح داده شوند و مدل DEXPI به صورت خودکار ساخته شود.</p>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <label style="cursor:pointer; background:#0284c7; border:1px solid #38bdf8; color:#fff; border-radius:10px; padding:10px 18px; font-weight:700; font-size:13.5px;">
+          انتخاب عکس یا PDF نقشه
+          <input id="drawingUpload" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff,.pdf" style="display:none" />
+        </label>
+        <span id="uploadStatus" style="font-size:12.5px; color:#7dd3fc;"></span>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row" id="statsRow"></div>
+
+    <!-- Workflow Tabs -->
+    <div class="tabs">
+      <button id="tabBtn-vision" class="tab-btn active" onclick="openTab('vision', this)">۰. تشخیص نمادها و تحلیل عکس نقشه (Vision + Legend)</button>
+      <button id="tabBtn-hazop" class="tab-btn" onclick="openTab('hazop', this)">۱. تحلیل HAZOP (IEC 61882)</button>
+      <button id="tabBtn-moc" class="tab-btn" onclick="openTab('moc', this)">۲. تحلیل تغییرات (MOC)</button>
+      <button id="tabBtn-isolation" class="tab-btn" onclick="openTab('isolation', this)">۳. طرح ایزولاسیون تعمیرات (LOTO &amp; Blinding)</button>
+      <button id="tabBtn-xml" class="tab-btn" onclick="openTab('xml', this)">۴. فایل DEXPI Proteus XML و ابزاردقیق</button>
+    </div>
+
+    <!-- TAB 0: VISION DRAWING ANALYZER -->
+    <div id="tab-vision" class="tab-content active">
+      <div id="visionOutput">
+        <div class="card">
+          <strong>آماده دریافت عکس یا PDF نقشه P&amp;ID / PFD!</strong>
+          <p style="margin:6px 0 0; color:var(--muted); font-size:13px;">
+            روی دکمه <b>«انتخاب عکس یا PDF نقشه»</b> در بالا کلیک کنید (مثلاً یکی از فایل‌های PDF واحد ۱۰۱، ۱۰۲، ۱۰۴ یا ۱۰۵ یا هر عکس P&amp;ID دیگر را آپلود کنید). سامانه به صورت خودکار:
+          </p>
+          <ul style="font-size:13px; color:var(--muted);">
+            <li>تصویر نقشه را با کادرهای رنگی دور تجهیزات (`EQ` آبی)، شیرهای ایمنی (`SAFE` قرمز)، اینترلاک‌ها (`SIS` بنفش) و ابزاردقیق (`INST` فیروزه‌ای) نمایش می‌دهد.</li>
+            <li>توضیح می‌دهد <b>چه فرایندی در این نقشه اتفاق می‌افتد</b>، <b>خطرات ایمنی فرایندی چیست</b> و <b>چه پیشنهادهایی</b> وجود دارد.</li>
+            <li>فایل <b>DEXPI Proteus XML</b> آن را می‌سازد و در تب‌های <b>HAZOP، MOC و Isolation Plan</b> بارگذاری می‌کند!</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1: HAZOP -->
+    <div id="tab-hazop" class="tab-content">
+      <div class="controls-bar">
+        <label>نود HAZOP:</label>
+        <select id="hazopNodeSelect"></select>
+        <button onclick="runHazop()">اجرای AI-Assisted HAZOP</button>
+        <button class="success" onclick="downloadHazopCsv()">دانلود خروجی Excel (CSV)</button>
+        <span id="hazopStatus" style="font-size:12px; color:var(--muted);"></span>
+      </div>
+      <div id="hazopOutput"></div>
+    </div>
+
+    <!-- TAB 2: MOC -->
+    <div id="tab-moc" class="tab-content">
+      <div class="controls-bar">
+        <label>تجهیز هدف:</label>
+        <select id="mocEqSelect"></select>
+        <label>نوع تغییر:</label>
+        <select id="mocType">
+          <option value="Pressure / Operating Envelope Increase">افزایش فشار / تغییر شرایط کاری</option>
+          <option value="Temporary Bypass / Safeguard Override">بای‌پس موقت تجهیز یا لایه حفاظتی</option>
+          <option value="Temperature / Thermal Limit Change">تغییر دما (گرمایش / کرایوژنیک)</option>
+          <option value="Equipment / Control Setpoint Modification">اصلاح تجهیز یا تغییر Setpoint کنترلی</option>
+        </select>
+        <input id="mocP" type="number" step="0.5" placeholder="فشار پیشنهادی (bara)" style="width:165px;" />
+        <input id="mocT" type="number" step="1" placeholder="دمای پیشنهادی (°C)" style="width:155px;" />
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+        <textarea id="mocDesc" rows="2" style="flex:1; min-width:300px;" placeholder="شرح تغییر مهندسی را بنویسید..."></textarea>
+        <button onclick="runMoc()">تحلیل اثرات MOC روی گراف DEXPI</button>
+        <button class="secondary" onclick="fillPresetMoc()">سناریوی نمونه این واحد</button>
+      </div>
+      <div id="mocOutput"></div>
+    </div>
+
+    <!-- TAB 3: ISOLATION -->
+    <div id="tab-isolation" class="tab-content">
+      <div class="controls-bar">
+        <label>تجهیز هدف برای تعمیرات:</label>
+        <select id="isoEqSelect"></select>
+        <label>دامنه کار:</label>
+        <select id="isoScope">
+          <option value="Internal Inspection / Confined Space Vessel Entry">بازرسی داخلی / ورود به فضای بسته (Vessel Entry)</option>
+          <option value="Hot Work / Welding on Nozzle or Shell">کار گرم / جوشکاری (Hot Work)</option>
+          <option value="Mechanical Seal / Pump Overhaul">تعویض سیل مکانیکی / تعمیرات پمپ یا کمپرسور</option>
+          <option value="Catalyst / Molecular Sieve Replacement">تخلیه و شارژ کاتالیست / غربال مولکولی</option>
+        </select>
+        <button class="warn" onclick="runIsolation()">تولید طرح ایزولاسیون (LOTO + Blind List)</button>
+      </div>
+      <div id="isoOutput"></div>
+    </div>
+
+    <!-- TAB 4: XML & INSTRUMENTS -->
+    <div id="tab-xml" class="tab-content">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">فایل استاندارد DEXPI 1.3 / Proteus XML 4.1</h3>
+          <pre id="xmlViewer"></pre>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">حلقه‌های ابزاردقیق و اینترلاک‌های ایمنی استخراج‌شده از DEXPI</h3>
+          <div id="instTableWrap"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive DEXPI Knowledge Graph -->
+    <div class="graph-panel" style="margin-top:16px;">
+      <div class="graph-header">
+        <div>
+          <strong id="unitTitle" style="font-size:15px;">گراف دانش فرایندی DEXPI</strong>
+          <div id="unitDesc" style="font-size:12px; color:var(--muted);"></div>
+        </div>
+        <div class="legend-pills">
+          <span class="pill"><span class="dot" style="background:#38bdf8"></span>تجهیز عادی</span>
+          <span class="pill"><span class="dot" style="background:#f59e0b"></span>سرویس ترش / سمی (H2S)</span>
+          <span class="pill"><span class="dot" style="background:#22d3ee"></span>کرایوژنیک (&lt;0°C)</span>
+          <span class="pill"><span class="dot" style="background:#ef4444"></span>فلر / درین ایمنی</span>
+          <span class="pill"><span class="dot" style="background:#22c55e"></span>هایلایت ایزولاسیون / MOC</span>
+        </div>
+      </div>
+      <div id="graphWrap">
+        <svg id="pidSvg" width="1360" height="360"></svg>
+      </div>
+      <div id="eqInspector">روی هر تجهیز در گراف DEXPI کلیک کنید تا مشخصات طراحی، فشار/دما، خطوط متصل و اینترلاک‌ها نمایش داده شود.</div>
+    </div>
+  </div>
+
+<script>
+let CURRENT_MODEL = "";
+let CURRENT_GRAPH = null;
+let HIGHLIGHT_EQ = new Set();
+let HIGHLIGHT_LINES = new Set();
+
+function toggleLLMDrawer() {
+  document.getElementById("llmDrawer").classList.toggle("open");
+}
+
+function getLLMSettings() {
+  return {
+    mode: document.getElementById("llmMode").value,
+    api_key: document.getElementById("llmApiKey").value,
+    base_url: document.getElementById("llmBaseUrl").value,
+    model: document.getElementById("llmModel").value || "gpt-4o-mini",
+    language: document.getElementById("langSelect").value,
+  };
+}
+
+document.getElementById("langSelect").addEventListener("change", (e) => {
+  document.documentElement.dir = e.target.value === "fa" ? "rtl" : "ltr";
+});
+
+function openTab(name, btn) {
+  document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+  document.getElementById("tab-" + name).classList.add("active");
+  if (btn) btn.classList.add("active");
+}
+
+// Drag & Drop support for P&ID Image/PDF upload
+const dropZone = document.getElementById("dropZone");
+dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("dragover"); });
+dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+dropZone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  dropZone.classList.remove("dragover");
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+    analyzeUploadedDrawing(e.dataTransfer.files[0]);
+  }
+});
+document.getElementById("drawingUpload").addEventListener("change", (e) => {
+  if (e.target.files && e.target.files[0]) {
+    analyzeUploadedDrawing(e.target.files[0]);
+  }
+});
+
+async function analyzeUploadedDrawing(file) {
+  const st = document.getElementById("uploadStatus");
+  st.textContent = `در حال تحلیل تصویری، تشخیص نمادها و تبدیل «${file.name}» به DEXPI...`;
+  openTab("vision", document.getElementById("tabBtn-vision"));
+  document.getElementById("visionOutput").innerHTML = `<div class="card">در حال اجرای OpenCV + OCR + پایگاه دانش Legend 6340S روی <b>${file.name}</b>... لطفاً چند ثانیه صبر کنید.</div>`;
+
+  const llm = getLLMSettings();
+  const fd = new FormData();
+  fd.append("file", file);
+  fd.append("mode", llm.mode);
+  fd.append("api_key", llm.api_key);
+  fd.append("base_url", llm.base_url);
+  fd.append("model", llm.model);
+  fd.append("language", llm.language);
+
+  const res = await fetch("/api/analyze-drawing", { method: "POST", body: fd });
+  if (!res.ok) {
+    const err = await res.text();
+    st.textContent = "خطا در تحلیل نقشه!";
+    document.getElementById("visionOutput").innerHTML = `<div class="warning-box">خطا در تحلیل نقشه: ${err}</div>`;
+    return;
+  }
+  const d = await res.json();
+  st.textContent = `تحلیل کامل شد (${d.cv_stats.recognized_symbols_total} نماد تشخیص داده شد | DEXPI آماده است)`;
+
+  // Add auto-generated DEXPI model to dropdown and load it into Graph + HAZOP + MOC + Isolation!
+  const sel = document.getElementById("modelSelect");
+  let opt = Array.from(sel.options).find(o => o.value === d.model_id);
+  if (!opt) {
+    opt = document.createElement("option");
+    opt.value = d.model_id;
+    sel.appendChild(opt);
+  }
+  opt.textContent = `Uploaded Drawing: ${d.filename} (Auto-DEXPI)`;
+  sel.value = d.model_id;
+  await loadModel(d.model_id, false);
+
+  const symRows = (d.recognized_symbols || []).map(s => `
+    <tr>
+      <td><span class="code-tag">${s.tag}</span></td>
+      <td><b>${s.category}</b></td>
+      <td>${s.meaning_fa || s.meaning_en}</td>
+      <td>${s.safety_role || ""}</td>
+      <td style="font-size:11px; color:var(--muted);">${s.source}</td>
+    </tr>
+  `).join("");
+
+  document.getElementById("visionOutput").innerHTML = `
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <strong style="font-size:16px; color:#fff;">${d.process_title}</strong>
+          <div style="font-size:12px; color:var(--accent); margin-top:2px;">
+            فایل: ${d.filename} (${d.image_dimensions.width}×${d.image_dimensions.height}) | موتور: ${d.engine} |
+            نمادهای شناخته‌شده: <b>${d.cv_stats.recognized_symbols_total}</b> | حباب‌های ابزاردقیق (CV): <b>${d.cv_stats.cv_instrument_bubbles}</b> | خطوط: <b>${d.cv_stats.detected_lines}</b>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button onclick="openTab('hazop', document.getElementById('tabBtn-hazop'))">مشاهده HAZOP این نقشه</button>
+          <button class="secondary" onclick="openTab('moc', document.getElementById('tabBtn-moc'))">تحلیل MOC</button>
+          <button class="warn" onclick="openTab('isolation', document.getElementById('tabBtn-isolation'))">طرح ایزولاسیون LOTO</button>
+        </div>
+      </div>
+      <h4 style="margin:12px 0 4px; color:var(--accent);">چه فرایندی در این نقشه اتفاق می‌افتد؟</h4>
+      <p style="margin:0; font-size:13.5px;">${d.what_is_happening}</p>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <h4 style="margin:6px 0; color:#f87171;">خطرات فرایندی و ایمنی شناسایی‌شده (Hazards)</h4>
+        ${(d.hazards || []).map(h => `<div class="warning-box">⚠ ${h}</div>`).join("")}
+      </div>
+      <div>
+        <h4 style="margin:6px 0; color:#4ade80;">پیشنهادهای ایمنی و مهندسی (Recommendations)</h4>
+        ${(d.recommendations || []).map(r => `<div class="rec-box">✓ ${r}</div>`).join("")}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:10px;">
+      <strong>تصویر تحلیل‌شده نقشه (Annotated P&amp;ID — آبی: تجهیز EQ | قرمز: شیر ایمنی SAFE | بنفش: اینترلاک SIS | فیروزه‌ای: ابزاردقیق INST)</strong>
+      <div style="margin-top:8px;">
+        <img class="annotated-img" src="${d.annotated_image}" alt="Annotated P&ID" onclick="window.open(this.src)" />
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>نمادهای تجهیزات و ایمنی تشخیص‌داده‌شده روی نقشه (${(d.recognized_symbols || []).length} مورد):</strong>
+      ${d.detected_lines && d.detected_lines.length ? `<div style="margin:6px 0;">شماره خطوط خوانده‌شده: ${d.detected_lines.map(l => `<span class="code-tag">${l}</span>`).join(" ")}</div>` : ""}
+      <table>
+        <thead><tr><th>تگ / نماد</th><th>دسته</th><th>معنی طبق Legend</th><th>نقش ایمنی / فرایندی</th><th>منبع تشخیص</th></tr></thead>
+        <tbody>${symRows || '<tr><td colspan="5">نماد متنی خوانده نشد (در حالت Live Vision LLM با GPT-4o یا Ollama Qwen-VL دقت بسیار بالاتر است).</td></tr>'}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+async function init() {
+  const res = await fetch("/api/models");
+  const data = await res.json();
+  const sel = document.getElementById("modelSelect");
+  sel.innerHTML = "";
+  data.models.forEach(m => {
+    const opt = document.createElement("option");
+    opt.value = m.id;
+    opt.textContent = `Unit ${m.unit_number} — ${m.unit_name}`;
+    sel.appendChild(opt);
+  });
+  sel.onchange = () => loadModel(sel.value, true);
+  if (data.models.length) {
+    await loadModel(data.models[0].id, false);
+  }
+}
+
+document.getElementById("xmlUpload").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const fd = new FormData();
+  fd.append("file", file);
+  const res = await fetch("/api/models/upload", { method: "POST", body: fd });
+  if (!res.ok) { alert("خطا در خواندن فایل DEXPI XML"); return; }
+  const data = await res.json();
+  const sel = document.getElementById("modelSelect");
+  const opt = document.createElement("option");
+  opt.value = data.id;
+  opt.textContent = `Uploaded XML: ${file.name}`;
+  sel.appendChild(opt);
+  sel.value = data.id;
+  await loadModel(data.id, true);
+});
+
+async function loadModel(modelId, switchToHazop) {
+  CURRENT_MODEL = modelId;
+  HIGHLIGHT_EQ.clear();
+  HIGHLIGHT_LINES.clear();
+  const [gRes, xRes] = await Promise.all([
+    fetch(`/api/models/${modelId}`),
+    fetch(`/api/models/${modelId}/xml`),
+  ]);
+  CURRENT_GRAPH = await gRes.json();
+  const xmlText = await xRes.text();
+
+  document.getElementById("unitTitle").textContent =
+    `Unit ${CURRENT_GRAPH.metadata.UnitNumber || ""} — ${CURRENT_GRAPH.metadata.UnitName || modelId}`;
+  document.getElementById("unitDesc").textContent = CURRENT_GRAPH.metadata.UnitDescription || "";
+  document.getElementById("xmlViewer").textContent = xmlText;
+
+  const st = CURRENT_GRAPH.stats;
+  document.getElementById("statsRow").innerHTML = `
+    <div class="stat-card"><div class="label">تجهیزات DEXPI (Equipment)</div><div class="value">${st.equipment}</div></div>
+    <div class="stat-card"><div class="label">شبکه خطوط لوله (Piping Systems)</div><div class="value">${st.piping_systems}</div></div>
+    <div class="stat-card"><div class="label">شیرها و PSV/ESDV/SDV/BDV</div><div class="value">${st.inline_components}</div></div>
+    <div class="stat-card"><div class="label">حلقه‌های ابزاردقیق و SIS</div><div class="value">${st.instrumentation_loops}</div></div>
+    <div class="stat-card"><div class="label">تعداد نودهای HAZOP</div><div class="value">${CURRENT_GRAPH.hazop_nodes.length}</div></div>
+  `;
+
+  const nodeSel = document.getElementById("hazopNodeSelect");
+  nodeSel.innerHTML = `<option value="__ALL__">همه نودهای واحد (Full Unit HAZOP)</option>`;
+  CURRENT_GRAPH.hazop_nodes.forEach(n => {
+    const o = document.createElement("option");
+    o.value = n.name;
+    o.textContent = `${n.name} (${n.equipment_count} eq)`;
+    nodeSel.appendChild(o);
+  });
+
+  const eqOptions = CURRENT_GRAPH.nodes
+    .filter(n => n.node_group !== "Safety Relief & Flare")
+    .map(n => `<option value="${n.id}">${n.tag} — ${n.service}</option>`)
+    .join("");
+  document.getElementById("mocEqSelect").innerHTML = eqOptions;
+  document.getElementById("isoEqSelect").innerHTML = eqOptions;
+
+  const instRows = CURRENT_GRAPH.instrumentation.map(i => `
+    <tr>
+      <td><span class="code-tag">${i.tag}</span></td>
+      <td>${i.Variable || ""}</td>
+      <td>${i.Function || ""}</td>
+      <td>${i.Alarms || ""} ${i.SafetyLevel ? `<span class="badge badge-HIGH">${i.SafetyLevel}</span>` : ""}</td>
+      <td>${i.Description || ""}</td>
+    </tr>
+  `).join("");
+  document.getElementById("instTableWrap").innerHTML = `
+    <table><thead><tr><th>تگ</th><th>متغیر</th><th>عملکرد</th><th>آلارم / SIS</th><th>شرح</th></tr></thead>
+    <tbody>${instRows}</tbody></table>
+  `;
+
+  renderGraph();
+  fillPresetMoc();
+  runHazop();
+  if (switchToHazop) {
+    openTab("hazop", document.getElementById("tabBtn-hazop"));
+  }
+}
+
+function renderGraph() {
+  const svg = document.getElementById("pidSvg");
+  const nodes = CURRENT_GRAPH.nodes;
+  const edges = CURRENT_GRAPH.edges;
+
+  const groups = [];
+  const groupMap = {};
+  nodes.forEach(n => {
+    const g = n.node_group || "General";
+    if (!groupMap[g]) { groupMap[g] = []; groups.push(g); }
+    groupMap[g].push(n);
+  });
+
+  const colW = 240;
+  const rowH = 82;
+  const width = Math.max(1260, groups.length * colW + 80);
+  const maxRows = Math.max(...groups.map(g => groupMap[g].length), 3);
+  const height = Math.max(330, maxRows * rowH + 80);
+  svg.setAttribute("width", width);
+  svg.setAttribute("height", height);
+
+  const pos = {};
+  groups.forEach((g, gi) => {
+    groupMap[g].forEach((n, ni) => {
+      pos[n.id] = { x: 40 + gi * colW, y: 50 + ni * rowH };
+    });
+  });
+
+  let html = `
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+      </marker>
+      <marker id="arrowHi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e" />
+      </marker>
+    </defs>
+  `;
+
+  groups.forEach((g, gi) => {
+    const x = 40 + gi * colW;
+    html += `<rect x="${x-10}" y="10" width="${colW-20}" height="${height-20}" rx="10" fill="rgba(30,41,59,0.28)" stroke="#1e293b"/>`;
+    html += `<text x="${x + (colW-40)/2}" y="29" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="600">${g.slice(0,30)}</text>`;
+  });
+
+  edges.forEach(e => {
+    const a = pos[e.source];
+    const b = pos[e.target];
+    if (!a || !b) return;
+    const x1 = a.x + 170, y1 = a.y + 26;
+    const x2 = b.x, y2 = b.y + 26;
+    const isHi = HIGHLIGHT_LINES.has(e.line_number);
+    const isRelief = e.service_type === "RELIEF_TO_FLARE" || e.service_type === "DRAIN";
+    const stroke = isHi ? "#22c55e" : (isRelief ? "#ef4444" : (e.sour ? "#f59e0b" : "#475569"));
+    const dash = isRelief ? "5,4" : "none";
+    const mx = (x1 + x2) / 2;
+    const my = (y1 + y2) / 2 - (Math.abs(y1 - y2) < 10 ? 12 : 0);
+    html += `<path d="M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}" fill="none" stroke="${stroke}" stroke-width="${isHi ? 3 : 1.7}" stroke-dasharray="${dash}" marker-end="${isHi ? 'url(#arrowHi)' : 'url(#arrow)'}"/>`;
+
+    if (e.components && e.components.length) {
+      const label = e.components.map(c => c.tag.replace(/^\d+-/, "")).slice(0, 2).join(", ");
+      html += `<rect x="${mx-48}" y="${my-10}" width="96" height="16" rx="4" fill="#0b1220" stroke="${stroke}" stroke-width="0.8"/>`;
+      html += `<text x="${mx}" y="${my+2}" text-anchor="middle" fill="#e2e8f0" font-size="9.5" font-family="Consolas">${label.slice(0,18)}</text>`;
+    }
+  });
+
+  nodes.forEach(n => {
+    const p = pos[n.id];
+    const isHi = HIGHLIGHT_EQ.has(n.id);
+    const isFlare = n.node_group === "Safety Relief & Flare";
+    const border = isHi ? "#22c55e" : (isFlare ? "#ef4444" : (n.cryogenic ? "#22d3ee" : (n.sour ? "#f59e0b" : "#38bdf8")));
+    const fill = isHi ? "#113322" : "#111b2e";
+    const pStr = n.op_p != null ? `${n.op_p} bara` : "";
+    const tStr = n.op_t != null ? `${n.op_t}°C` : "";
+    html += `
+      <g style="cursor:pointer" onclick="inspectEq('${n.id}')">
+        <rect x="${p.x}" y="${p.y}" width="170" height="54" rx="8" fill="${fill}" stroke="${border}" stroke-width="${isHi ? 2.6 : 1.5}"/>
+        <text x="${p.x+85}" y="${p.y+18}" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700" font-family="Consolas">${n.tag}</text>
+        <text x="${p.x+85}" y="${p.y+33}" text-anchor="middle" fill="#94a3b8" font-size="9.5">${(n.service || "").slice(0, 26)}</text>
+        <text x="${p.x+85}" y="${p.y+46}" text-anchor="middle" fill="${border}" font-size="9.5">${pStr} ${tStr}</text>
+      </g>
+    `;
+  });
+
+  svg.innerHTML = html;
+}
+
+function inspectEq(eqId) {
+  const n = CURRENT_GRAPH.nodes.find(x => x.id === eqId);
+  if (!n) return;
+  HIGHLIGHT_EQ = new Set([eqId]);
+  HIGHLIGHT_LINES = new Set(CURRENT_GRAPH.edges.filter(e => e.source === eqId || e.target === eqId).map(e => e.line_number));
+  renderGraph();
+
+  document.getElementById("mocEqSelect").value = eqId;
+  document.getElementById("isoEqSelect").value = eqId;
+
+  document.getElementById("eqInspector").innerHTML = `
+    <strong><span class="code-tag">${n.tag}</span> ${n.service}</strong>
+    <span>کلاس DEXPI: <b>${n.class}</b></span>
+    <span>فشار کاری/طراحی: <b>${n.op_p ?? "—"} bara / ${n.design_p ?? "—"} barg</b></span>
+    <span>دما: <b>${n.op_t ?? "—"} °C</b></span>
+    <span>سیال: <b>${n.fluid || "—"}</b></span>
+    ${n.sour ? `<span class="badge badge-HIGH">Sour / H2S</span>` : ""}
+    ${n.cryogenic ? `<span class="badge badge-MEDIUM">Cryogenic</span>` : ""}
+    ${n.notes ? `<span>یادداشت: ${n.notes}</span>` : ""}
+  `;
+}
+
+async function runHazop() {
+  const status = document.getElementById("hazopStatus");
+  status.textContent = "در حال تحلیل گراف DEXPI و تولید جدول HAZOP...";
+  const payload = {
+    model_id: CURRENT_MODEL,
+    node_name: document.getElementById("hazopNodeSelect").value,
+    llm: getLLMSettings(),
+  };
+  const res = await fetch("/api/hazop", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  status.textContent = `موتور اجرا: ${data.engine} | تعداد نود: ${data.node_count} | تعداد ردیف HAZOP: ${data.row_count}`;
+
+  let html = "";
+  data.results.forEach(nodeRes => {
+    html += `<div class="card"><strong>${nodeRes.node}</strong><div style="font-size:12.5px; color:var(--muted); margin-top:4px;">${nodeRes.node_summary}</div></div>`;
+    html += `<table><thead><tr>
+      <th>ID</th><th>Guideword</th><th>انحراف (Deviation)</th><th>علل (Causes)</th>
+      <th>پیامدها (Consequences)</th><th>حفاظ‌های موجود در DEXPI (Safeguards)</th>
+      <th>ریسک (S×L)</th><th>توصیه‌ها (Recommendations)</th>
+    </tr></thead><tbody>`;
+    nodeRes.rows.forEach(r => {
+      html += `<tr>
+        <td><span class="code-tag">${r.id}</span></td>
+        <td><b>${r.guideword}</b></td>
+        <td>${r.deviation}</td>
+        <td><ul>${r.causes.map(c => `<li>${c}</li>`).join("")}</ul></td>
+        <td><ul>${r.consequences.map(c => `<li>${c}</li>`).join("")}</ul></td>
+        <td>${r.safeguards.map(s => `<span class="code-tag">${s}</span>`).join(" ")}</td>
+        <td style="text-align:center;"><span class="badge badge-${r.risk_band}">${r.risk_band} (${r.severity}×${r.likelihood}=${r.risk_score})</span></td>
+        <td><ul>${r.recommendations.map(c => `<li>${c}</li>`).join("")}</ul></td>
+      </tr>`;
+    });
+    html += `</tbody></table><br/>`;
+  });
+  document.getElementById("hazopOutput").innerHTML = html;
+}
+
+async function downloadHazopCsv() {
+  const payload = {
+    model_id: CURRENT_MODEL,
+    node_name: document.getElementById("hazopNodeSelect").value,
+    llm: getLLMSettings(),
+  };
+  const res = await fetch("/api/hazop/csv", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `HAZOP_${CURRENT_MODEL}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function fillPresetMoc() {
+  const presets = {
+    "101": { eq: "EQ_101_D101", type: "Pressure / Operating Envelope Increase", p: 79, t: 35, desc: "افزایش فشار کاری درام ورودی گاز ترش 101-D-101 به 79 bara جهت افزایش ظرفیت واحد ۱۰۱" },
+    "102": { eq: "EQ_102_P102", type: "Pressure / Operating Envelope Increase", p: 240, t: 75, desc: "افزایش فشار پمپ‌های تزریق MEG پرفشار 102-P-102A/B/C به 240 bara برای خط دریایی SPD10" },
+    "104": { eq: "EQ_104_R102", type: "Temporary Bypass / Safeguard Override", p: 62, t: 28, desc: "بای‌پس موقت راکتور حذف جیوه 104-R-102 به مدت ۴۸ ساعت جهت تعویض بستر جاذب بدون توقف واحد ۱۰۵" },
+    "105": { eq: "EQ_105_K101", type: "Temperature / Thermal Limit Change", p: 34, t: -15, desc: "کاهش دمای مکش کمپرسور گاز صادراتی 105-K-101 به -15°C ناشی از کاهش راندمان مبدل 104-E-101" },
+  };
+  const u = CURRENT_GRAPH && CURRENT_GRAPH.metadata ? CURRENT_GRAPH.metadata.UnitNumber : "";
+  const pr = presets[u];
+  if (!pr) return;
+  document.getElementById("mocEqSelect").value = pr.eq;
+  document.getElementById("mocType").value = pr.type;
+  document.getElementById("mocP").value = pr.p;
+  document.getElementById("mocT").value = pr.t;
+  document.getElementById("mocDesc").value = pr.desc;
+}
+
+async function runMoc() {
+  const pVal = document.getElementById("mocP").value;
+  const tVal = document.getElementById("mocT").value;
+  const payload = {
+    model_id: CURRENT_MODEL,
+    target_equipment_id: document.getElementById("mocEqSelect").value,
+    change_type: document.getElementById("mocType").value,
+    change_description: document.getElementById("mocDesc").value || "Engineering change review",
+    proposed_pressure_bara: pVal !== "" ? parseFloat(pVal) : null,
+    proposed_temp_c: tVal !== "" ? parseFloat(tVal) : null,
+    llm: getLLMSettings(),
+  };
+  const res = await fetch("/api/moc", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const d = await res.json();
+
+  const impactedTags = new Set([d.target_tag, ...(d.downstream_tags || [])]);
+  HIGHLIGHT_EQ = new Set(CURRENT_GRAPH.nodes.filter(n => impactedTags.has(n.tag)).map(n => n.id));
+  HIGHLIGHT_LINES = new Set(d.affected_lines || []);
+  renderGraph();
+
+  document.getElementById("mocOutput").innerHTML = `
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div><strong>گزارش MOC برای <span class="code-tag">${d.target_tag}</span></strong> — نوع: ${d.change_classification} | موتور: ${d.engine}</div>
+        <span class="badge badge-${d.overall_risk_level}">OVERALL RISK: ${d.overall_risk_level}</span>
+      </div>
+      <p style="margin:8px 0 4px;">${d.executive_summary}</p>
+      <div style="font-size:12px; color:var(--muted);">
+        تجهیزات بالادست متاثر: ${(d.upstream_tags || []).map(t => `<span class="code-tag">${t}</span>`).join(" ") || "—"}<br/>
+        تجهیزات پایین‌دست متاثر: ${(d.downstream_tags || []).map(t => `<span class="code-tag">${t}</span>`).join(" ") || "—"}
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>دیسیپلین</th><th>سطح ریسک</th><th>یافته فنی (از گراف DEXPI)</th><th>تگ‌های متأثر</th></tr></thead>
+      <tbody>
+        ${d.impacted_areas.map(a => `
+          <tr>
+            <td><b>${a.discipline}</b></td>
+            <td><span class="badge badge-${a.severity}">${a.severity}</span></td>
+            <td>${a.finding}</td>
+            <td>${(a.affected_tags || []).map(t => `<span class="code-tag">${t}</span>`).join(" ")}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+    <div class="grid-2" style="margin-top:12px;">
+      <div class="card"><strong>اقدامات الزامی پیش از راه‌اندازی (PSSR / Pre-Startup):</strong><ul>${d.mandatory_actions_before_startup.map(x => `<li>${x}</li>`).join("")}</ul></div>
+      <div class="card"><strong>امضاها و تاییدیه‌های مورد نیاز MOC:</strong><ul>${d.required_approvals.map(x => `<li>${x}</li>`).join("")}</ul></div>
+    </div>
+  `;
+}
+
+async function runIsolation() {
+  const payload = {
+    model_id: CURRENT_MODEL,
+    target_equipment_id: document.getElementById("isoEqSelect").value,
+    work_scope: document.getElementById("isoScope").value,
+    llm: getLLMSettings(),
+  };
+  const res = await fetch("/api/isolation", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const d = await res.json();
+
+  HIGHLIGHT_EQ = new Set(d.highlighted_equipment || []);
+  HIGHLIGHT_LINES = new Set(d.highlighted_lines || []);
+  renderGraph();
+
+  const dp = d.depressurization_and_purge || {};
+  document.getElementById("isoOutput").innerHTML = `
+    <div class="card">
+      <strong>طرح ایزولاسیون تعمیرات (LOTO &amp; Blinding) — <span class="code-tag">${d.target_tag}</span> (${d.target_service})</strong>
+      <div style="margin-top:5px; font-size:13px; color:var(--accent);">استاندارد ایزولاسیون: <b>${d.isolation_standard}</b> | موتور: ${d.engine}</div>
+    </div>
+    ${(d.hazard_warnings || []).map(w => `<div class="warning-box">⚠ ${w}</div>`).join("")}
+    <h4>نقاط ایزولاسیون مرزی استخراج‌شده از گراف DEXPI (Boundary Isolation &amp; Blind List):</h4>
+    <table>
+      <thead><tr><th>LOTO ID</th><th>شماره خط</th><th>جهت / سرویس</th><th>متصل به</th><th>شیرهای ایزوله</th><th>روش ایزولاسیون</th></tr></thead>
+      <tbody>
+        ${d.boundary_isolation_points.map(bp => `
+          <tr>
+            <td><span class="code-tag">${bp.loto_tag}</span></td>
+            <td><span class="code-tag">${bp.line_number}</span></td>
+            <td>${bp.direction}</td>
+            <td><span class="code-tag">${bp.connected_to}</span></td>
+            <td>${bp.valves.map(v => `<span class="code-tag">${v}</span>`).join(" ")}</td>
+            <td>${bp.isolation_method}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+    <div class="card" style="margin-top:12px;">
+      <strong>تخلیه فشار، درین و پرجینگ (Depressurization, Drain &amp; Purge):</strong>
+      <ul>
+        <li><b>مسیر تخلیه فشار (Blowdown/Flare):</b> ${dp.blowdown_path || "—"}</li>
+        <li><b>مسیر درین بسته (Closed Drain):</b> ${dp.drain_path || "—"}</li>
+        <li><b>سیال پرجینگ:</b> ${dp.purge_medium || "N2"}</li>
+        <li><b>معیارهای تست گاز (Gas Test):</b> ${(dp.gas_test_criteria || []).map(g => `<span class="code-tag">${g}</span>`).join(" ")}</li>
+      </ul>
+    </div>
+    <div class="grid-2">
+      <div class="card"><strong>گام‌های ایزولاسیون (Isolation Sequence):</strong><ul>${d.isolation_steps.map(s => `<li>${s}</li>`).join("")}</ul></div>
+      <div class="card"><strong>گام‌های بازگشت به سرویس (De-Isolation &amp; Box-Up):</strong><ul>${d.deisolation_steps.map(s => `<li>${s}</li>`).join("")}</ul></div>
+    </div>
+  `;
+}
+
+init();
+</script>
+</body>
+</html>

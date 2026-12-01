@@ -1,0 +1,611 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<PlantModel xmlns="http://www.proteusxml.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <PlantInformation Application="DEXPI-AI-HAZOP" ApplicationVersion="1.0" Discipline="PID" Is3D="no" SchemaVersion="4.1.0" Date="2026-12-01" Time="12:00:00" OriginatingSystemName="SouthPars-6340S-DEXPI-Exporter" ProjectName="South Pars Gas Field Development Phases 9 &amp; 10 (6340S)" UnitNumber="102" UnitName="MEG Regeneration &amp; High-Pressure Injection">
+    <UnitsOfMeasure Pressure="barg" Temperature="degC" Diameter="inch"/>
+    <GenericAttributes Number="4" Set="UnitMetadata">
+      <GenericAttribute Name="UnitDescription" Format="string" Value="Receives rich glycolated water (84% H2O, 15% MEG + H2S/HC) from Units 103/110/203, flashes gases/HC, distills water out in Still Columns + Reboilers, and injects 70 wt% Lean MEG at 200 bara to offshore platforms SPD10/SPD11 and Unit 100."/>
+      <GenericAttribute Name="Trains" Format="string" Value="6 Parallel Regeneration Packages (4+2: 102-U-101 to 601)"/>
+      <GenericAttribute Name="ReferenceDrawings" Format="string" Value="PFD-6340S-102-0020-0001-Rev.9, PFD-6340S-102-0020-0002-Rev.3, PID-6340S-102-0030-0101A-Rev.9, PID-6340S-102-0030-0103-Rev.10"/>
+      <GenericAttribute Name="HazardsSummary" Format="string" Value="Very high injection discharge pressure (200 bara), toxic H2S in rich MEG &amp; sour water, tank overpressure/vacuum collapse on fixed-roof storage tanks (102-T-101A/B), MEG thermal degradation &amp; salt fouling."/>
+    </GenericAttributes>
+  </PlantInformation>
+  <Equipment ID="U103_MEG_SRC" TagName="UNITS-103/110/203-RICH-MEG" ComponentClass="PackageUnit" ComponentClassURI="http://sandbox.dexpi.org/rdl/PackageUnit">
+    <GenericAttributes Number="9" Set="DexpiAttributes">
+      <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="UNITS-103/110/203-RICH-MEG"/>
+      <GenericAttribute Name="Service" Format="string" Value="Rich Glycolated Water Feed Battery Limit"/>
+      <GenericAttribute Name="ProcessNode" Format="string" Value="Node-1: Rich MEG Reception &amp; Flash"/>
+      <GenericAttribute Name="OperatingPressureBara" Format="double" Value="13.0"/>
+      <GenericAttribute Name="OperatingTempC" Format="double" Value="59.0"/>
+      <GenericAttribute Name="Fluid" Format="string" Value="Rich MEG (84% H2O, 15% MEG, H2S)"/>
+      <GenericAttribute Name="ToxicOrSour" Format="string" Value="true"/>
+      <GenericAttribute Name="Cryogenic" Format="string" Value="false"/>
+      <GenericAttribute Name="Insulation" Format="string" Value="N"/>
+    </GenericAttributes>
+  </Equipment>
+  <Equipment ID="EQ_102_D106" TagName="102-D-106A/B" ComponentClass="Drum" ComponentClassURI="http://data.posccaesar.org/rdl/RDS415214">
+    <GenericAttributes Number="10" Set="DexpiAttributes">
+      <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-D-106A/B"/>
+      <GenericAttribute Name="Service" Format="string" Value="Rich MEG Flash Drum"/>
+      <GenericAttribute Name="ProcessNode" Format="string" Value="Node-1: Rich MEG Reception &amp; Flash"/>
+      <GenericAttribute Name="DesignPressureBarg" Format="double" Value="6.0"/>
+      <GenericAttribute Name="OperatingPressureBara" Format="double" Value="1.5"/>
+      <GenericAttribute Name="OperatingTempC" Format="double" Value="59.0"/>
+      <GenericAttribute Name="Fluid" Format="string" Value="Rich MEG + Sour Flash Gas"/>
+      <GenericAttribute Name="ToxicOrSour" Format="string" Value="true"/>
+      <GenericAttribute Name="Cryogenic" Format="string" Value="false"/>
+      <GenericAttribute Name="Insulation" Format="string" Value="N"/>
+    </GenericAttributes>
+  </Equipment>
+  <Equipment ID="EQ_102_T102" TagName="102-T-102A/B" ComponentClass="StorageTank" ComponentClassURI="http://data.posccaesar.org/rdl/RDS415394">
+    <GenericAttributes Number="10" Set="DexpiAttributes">
+      <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-T-102A/B"/>
+      <GenericAttribute Name="Service" Format="string" Value="Rich MEG Storage Tanks"/>
+      <GenericAttribute Name="ProcessNode" Format="string" Value="Node-1: Rich MEG Reception &amp; Flash"/>
+      <GenericAttribute Name="DesignPressureBarg" Format="double" Value="0.025"/>
+      <GenericAttribute Name="OperatingPressureBara" Format="double" Value="1.01"/>
+      <GenericAttribute Name="OperatingTempC" Format="double" Value="55.0"/>
+      <GenericAttribute Name="Fluid" Format="string" Value="Rich MEG + N2 Blanket"/>
+      <GenericAttribute Name="ToxicOrSour" Format="string" Value="true"/>
+      <GenericAttribute Name="Cryogenic" Format="string" Value="false"/>
+      <GenericAttribute Name="Insulation" Format="string" Value="N"/>
+    </GenericAttributes>
+  </Equipment>
+  <Equipment ID="EQ_102_P105" TagName="102-P-105A/B" ComponentClass="Pump" ComponentClassURI="http://data.posccaesar.org/rdl/RDS327239">
+    <GenericAttributes Number="10" Set="DexpiAttributes">
+      <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-P-105A/B"/>
+      <GenericAttribute Name="Service" Format="string" Value="Rich MEG Feed Pumps"/>
+      <GenericAttribute Name="ProcessNode" Format="string" Value="Node-1: Rich MEG Reception &amp; Flash"/>
+      <GenericAttribute Name="DesignPressureBarg" Format="double" Value="25.0"/>
+      <GenericAttribute Name="OperatingPressureBara" Format="double" Value="14.8"/>
+      <GenericAttribute Name="OperatingTempC" Format="double" Value="59.0"/>
+      <GenericAttribute Name="Fluid" Format="string" Value="Rich MEG"/>
+      <GenericAttribute Name="ToxicOrSour" Format="string" Value="true"/>
+      <GenericAttribute Name="Cryogenic" Format="string" Value="false"/>
+      <GenericAttribute Name="Insulation" Format="string" Value="N"/>
+    </GenericAttributes>
+  </Equipment>
+  <Equipment ID="EQ_102_C101" TagName="102-C-101/D-102" ComponentClass="Column" ComponentClassURI="http://data.posccaesar.org/rdl/RDS414854">
+    <GenericAttributes Number="10" Set="DexpiAttributes">
+      <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-C-101/D-102"/>
+      <GenericAttribute Name="Service" Format="string" Value="MEG Still Column &amp; LP Steam Reboiler (Train 102-U-101)"/>
+      <GenericAttribute Name="ProcessNode" Format="string" Value="Node-2: MEG Regeneration Column &amp; Overhead"/>
+      <GenericAttribute Name="DesignPressureBarg" Format="double" Value="3.5"/>
+      <GenericAttribute Name="OperatingPressureBara" Format="double" Value="1.2"/>
+      <GenericAttribute Name="OperatingTempC" Format="double" Value="125.0"/>
+      <GenericAttribute Name="Fluid" Format="string" Value="Rich/Lean MEG + Steam"/>
+      <GenericAttribute Name="ToxicOrSour" Format="string" Value="true"/>
+      <GenericAttribute Name="Cryogenic" Format="string" Value="false"/>
+      <GenericAttribute Name="Insulation" Format="string" Value="H"/>
+    </GenericAttributes>
+  </Equipment>
+  <Equipment ID="EQ_102_D103" TagName="102-D-103" ComponentClass="Drum" ComponentClassURI="http://data.posccaesar.org/rdl/RDS415214">
+    <GenericAttributes Number="10" Set="DexpiAttributes">
+      <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-D-103"/>
+      <GenericAttribute Name="Service" Format="string" Value="Overhead Reflux Drum (External Condenser 102-A-101)"/>
+      <GenericAttribute Name="ProcessNode" Format="string" Value="Node-2: MEG Regeneration Column &amp; Overhead"/>
+      <GenericAttribute Name="DesignPressureBarg" Format="double" Value="3.5"/>
+      <GenericAttribute Name="OperatingPressureBara" Format="double" Value="1.1"/>
+      <GenericAttribute Name="OperatingTempC" Format="double" Value="90.0"/>
+      <GenericAttribute Name="Fluid" Format="string" Value="Sour Water + Acid Offgas"/>
+      <GenericAttribute Name="ToxicOrSour" Format="string" Value="true"/>
+      <GenericAttribute Name="Cryogenic" Format="string" Value="false"/>
+      <GenericAttribute Name="Insulation" Format="string" Value="N"/>
+    </GenericAttributes>
+  </Equipment>
+  <Equipment ID="EQ_102_T101" TagName="102-T-101A/B" ComponentClass="StorageTank" ComponentClassURI="http://data.posccaesar.org/rdl/RDS415394">
+    <GenericAttributes Number="12" Set="DexpiAttributes">
+      <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-T-101A/B"/>
+      <GenericAttribute Name="Service" Format="string" Value="Lean MEG Storage Tanks (2 x 1244 m3 Fixed Roof)"/>
+      <GenericAttribute Name="ProcessNode" Format="string" Value="Node-3: Lean MEG Storage &amp; 200 bara Injection"/>
+      <GenericAttribute Name="DesignPressureBarg" Format="double" Value="0.025"/>
+      <GenericAttribute Name="OperatingPressureBara" Format="double" Value="1.01"/>
+      <GenericAttribute Name="DesignTempC" Format="string" Value="-5/+85"/>
+      <GenericAttribute Name="OperatingTempC" Format="double" Value="70.0"/>
+      <GenericAttribute Name="Fluid" Format="string" Value="Lean MEG (70 wt%) + N2 Blanket"/>
+      <GenericAttribute Name="ToxicOrSour" Format="string" Value="false"/>
+      <GenericAttribute Name="Cryogenic" Format="string" Value="false"/>
+      <GenericAttribute Name="Insulation" Format="string" Value="N"/>
+      <GenericAttribute Name="Notes" Format="string" Value="PRV set -5/+25 mbar, Emergency Vent EV, Flame Arrestor GH"/>
+    </GenericAttributes>
+  </Equipment>
+  <Equipment ID="EQ_102_P103" TagName="102-P-103A/B" ComponentClass="Pump" ComponentClassURI="http://data.posccaesar.org/rdl/RDS327239">
+    <GenericAttributes Number="11" Set="DexpiAttributes">
+      <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-P-103A/B"/>
+      <GenericAttribute Name="Service" Format="string" Value="Lean MEG Booster Pumps"/>
+      <GenericAttribute Name="ProcessNode" Format="string" Value="Node-3: Lean MEG Storage &amp; 200 bara Injection"/>
+      <GenericAttribute Name="DesignPressureBarg" Format="double" Value="16.0"/>
+      <GenericAttribute Name="OperatingPressureBara" Format="double" Value="8.0"/>
+      <GenericAttribute Name="OperatingTempC" Format="double" Value="70.0"/>
+      <GenericAttribute Name="Fluid" Format="string" Value="Lean MEG"/>
+      <GenericAttribute Name="ToxicOrSour" Format="string" Value="false"/>
+      <GenericAttribute Name="Cryogenic" Format="string" Value="false"/>
+      <GenericAttribute Name="Insulation" Format="string" Value="N"/>
+      <GenericAttribute Name="Notes" Format="string" Value="API Seal Plan 11+52"/>
+    </GenericAttributes>
+  </Equipment>
+  <Equipment ID="EQ_102_P102" TagName="102-P-102A/B/C" ComponentClass="Pump" ComponentClassURI="http://data.posccaesar.org/rdl/RDS327239">
+    <GenericAttributes Number="11" Set="DexpiAttributes">
+      <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-P-102A/B/C"/>
+      <GenericAttribute Name="Service" Format="string" Value="HP MEG Injection Pumps (200 bara, Variable Speed)"/>
+      <GenericAttribute Name="ProcessNode" Format="string" Value="Node-3: Lean MEG Storage &amp; 200 bara Injection"/>
+      <GenericAttribute Name="DesignPressureBarg" Format="double" Value="250.0"/>
+      <GenericAttribute Name="OperatingPressureBara" Format="double" Value="200.0"/>
+      <GenericAttribute Name="OperatingTempC" Format="double" Value="70.0"/>
+      <GenericAttribute Name="Fluid" Format="string" Value="Lean MEG"/>
+      <GenericAttribute Name="ToxicOrSour" Format="string" Value="false"/>
+      <GenericAttribute Name="Cryogenic" Format="string" Value="false"/>
+      <GenericAttribute Name="Insulation" Format="string" Value="N"/>
+      <GenericAttribute Name="Notes" Format="string" Value="102-P-102C common spare for A &amp; B; variable speed fluid coupling"/>
+    </GenericAttributes>
+  </Equipment>
+  <Equipment ID="OFFSHORE_SPD" TagName="OFFSHORE-SPD10/11-AND-U100" ComponentClass="PackageUnit" ComponentClassURI="http://sandbox.dexpi.org/rdl/PackageUnit">
+    <GenericAttributes Number="9" Set="DexpiAttributes">
+      <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="OFFSHORE-SPD10/11-AND-U100"/>
+      <GenericAttribute Name="Service" Format="string" Value="Lean MEG Export to Offshore Platforms &amp; Unit 100"/>
+      <GenericAttribute Name="ProcessNode" Format="string" Value="Node-3: Lean MEG Storage &amp; 200 bara Injection"/>
+      <GenericAttribute Name="OperatingPressureBara" Format="double" Value="200.0"/>
+      <GenericAttribute Name="OperatingTempC" Format="double" Value="70.0"/>
+      <GenericAttribute Name="Fluid" Format="string" Value="Lean MEG"/>
+      <GenericAttribute Name="ToxicOrSour" Format="string" Value="false"/>
+      <GenericAttribute Name="Cryogenic" Format="string" Value="false"/>
+      <GenericAttribute Name="Insulation" Format="string" Value="N"/>
+    </GenericAttributes>
+  </Equipment>
+  <Equipment ID="U109_SWS" TagName="UNIT-109-SOUR-WATER" ComponentClass="PackageUnit" ComponentClassURI="http://sandbox.dexpi.org/rdl/PackageUnit">
+    <GenericAttributes Number="9" Set="DexpiAttributes">
+      <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="UNIT-109-SOUR-WATER"/>
+      <GenericAttribute Name="Service" Format="string" Value="Sour Water Export to Unit 109 (109-D-101/102)"/>
+      <GenericAttribute Name="ProcessNode" Format="string" Value="Node-2: MEG Regeneration Column &amp; Overhead"/>
+      <GenericAttribute Name="OperatingPressureBara" Format="double" Value="4.3"/>
+      <GenericAttribute Name="OperatingTempC" Format="double" Value="90.0"/>
+      <GenericAttribute Name="Fluid" Format="string" Value="Sour Water"/>
+      <GenericAttribute Name="ToxicOrSour" Format="string" Value="true"/>
+      <GenericAttribute Name="Cryogenic" Format="string" Value="false"/>
+      <GenericAttribute Name="Insulation" Format="string" Value="N"/>
+    </GenericAttributes>
+  </Equipment>
+  <Equipment ID="FLARE_FS9" TagName="FS9/FB9-FLARE" ComponentClass="PackageUnit" ComponentClassURI="http://sandbox.dexpi.org/rdl/PackageUnit">
+    <GenericAttributes Number="7" Set="DexpiAttributes">
+      <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="FS9/FB9-FLARE"/>
+      <GenericAttribute Name="Service" Format="string" Value="Sour Flare FS9 &amp; LP Flare FB9"/>
+      <GenericAttribute Name="ProcessNode" Format="string" Value="Safety Relief &amp; Flare"/>
+      <GenericAttribute Name="Fluid" Format="string" Value="Sour/LP Flare"/>
+      <GenericAttribute Name="ToxicOrSour" Format="string" Value="true"/>
+      <GenericAttribute Name="Cryogenic" Format="string" Value="false"/>
+      <GenericAttribute Name="Insulation" Format="string" Value="N"/>
+    </GenericAttributes>
+  </Equipment>
+  <PipingNetworkSystem ID="P_102_RICH_IN" TagName="10&quot;-GM.102.00035-D03S-N" ComponentClass="PipingNetworkSystem" ComponentClassURI="http://data.posccaesar.org/rdl/RDS270359">
+    <GenericAttributes Number="11" Set="DexpiAttributes">
+      <GenericAttribute Name="LineNumber" Format="string" Value="10&quot;-GM.102.00035-D03S-N"/>
+      <GenericAttribute Name="FluidCode" Format="string" Value="GM"/>
+      <GenericAttribute Name="ServiceType" Format="string" Value="PROCESS_FLOW"/>
+      <GenericAttribute Name="PipingClassCode" Format="string" Value="D03S"/>
+      <GenericAttribute Name="InsulationCode" Format="string" Value="N"/>
+      <GenericAttribute Name="SizeInch" Format="string" Value="10"/>
+      <GenericAttribute Name="OperatingPressureBara" Format="double" Value="13.0"/>
+      <GenericAttribute Name="OperatingTempC" Format="double" Value="59.0"/>
+      <GenericAttribute Name="ProcessNode" Format="string" Value="Node-1: Rich MEG Reception &amp; Flash"/>
+      <GenericAttribute Name="SourService" Format="string" Value="true"/>
+      <GenericAttribute Name="Description" Format="string" Value="Rich MEG from Units 103/110/203 to Flash Drum"/>
+    </GenericAttributes>
+    <PipingNetworkSegment ID="P_102_RICH_IN_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
+      <Connection FromID="U103_MEG_SRC" ToID="EQ_102_D106" FromNode="OUT" ToNode="IN"/>
+      <PipingComponent ID="V_102_SDV01" TagName="102-SDV-0101" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
+        <GenericAttributes Number="10" Set="DexpiAttributes">
+          <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-SDV-0101"/>
+          <GenericAttribute Name="SubType" Format="string" Value="Inlet SDV"/>
+          <GenericAttribute Name="FailPosition" Format="string" Value="FC"/>
+          <GenericAttribute Name="NormalPosition" Format="string" Value="NO"/>
+          <GenericAttribute Name="TightShutOff" Format="string" Value="true"/>
+          <GenericAttribute Name="FullBore" Format="string" Value="false"/>
+          <GenericAttribute Name="InterlockLevel" Format="string" Value="USS-101"/>
+          <GenericAttribute Name="IsolationBoundary" Format="string" Value="true"/>
+          <GenericAttribute Name="DoubleBlockAndBleed" Format="string" Value="true"/>
+          <GenericAttribute Name="SpectacleBlind" Format="string" Value="false"/>
+        </GenericAttributes>
+      </PipingComponent>
+    </PipingNetworkSegment>
+  </PipingNetworkSystem>
+  <PipingNetworkSystem ID="P_102_D106_T102" TagName="8&quot;-GM.102.00040-B03N-N" ComponentClass="PipingNetworkSystem" ComponentClassURI="http://data.posccaesar.org/rdl/RDS270359">
+    <GenericAttributes Number="11" Set="DexpiAttributes">
+      <GenericAttribute Name="LineNumber" Format="string" Value="8&quot;-GM.102.00040-B03N-N"/>
+      <GenericAttribute Name="FluidCode" Format="string" Value="GM"/>
+      <GenericAttribute Name="ServiceType" Format="string" Value="PROCESS_FLOW"/>
+      <GenericAttribute Name="PipingClassCode" Format="string" Value="B03N"/>
+      <GenericAttribute Name="InsulationCode" Format="string" Value="N"/>
+      <GenericAttribute Name="SizeInch" Format="string" Value="8"/>
+      <GenericAttribute Name="OperatingPressureBara" Format="double" Value="1.5"/>
+      <GenericAttribute Name="OperatingTempC" Format="double" Value="59.0"/>
+      <GenericAttribute Name="ProcessNode" Format="string" Value="Node-1: Rich MEG Reception &amp; Flash"/>
+      <GenericAttribute Name="SourService" Format="string" Value="true"/>
+      <GenericAttribute Name="Description" Format="string" Value="Flashed Rich MEG to storage tanks"/>
+    </GenericAttributes>
+    <PipingNetworkSegment ID="P_102_D106_T102_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
+      <Connection FromID="EQ_102_D106" ToID="EQ_102_T102" FromNode="OUT" ToNode="IN"/>
+      <PipingComponent ID="V_102_LV106" TagName="102-LV-0136" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
+        <GenericAttributes Number="9" Set="DexpiAttributes">
+          <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-LV-0136"/>
+          <GenericAttribute Name="SubType" Format="string" Value="Level Control Valve"/>
+          <GenericAttribute Name="FailPosition" Format="string" Value="FC"/>
+          <GenericAttribute Name="NormalPosition" Format="string" Value="NO"/>
+          <GenericAttribute Name="TightShutOff" Format="string" Value="false"/>
+          <GenericAttribute Name="FullBore" Format="string" Value="false"/>
+          <GenericAttribute Name="IsolationBoundary" Format="string" Value="true"/>
+          <GenericAttribute Name="DoubleBlockAndBleed" Format="string" Value="false"/>
+          <GenericAttribute Name="SpectacleBlind" Format="string" Value="false"/>
+        </GenericAttributes>
+      </PipingComponent>
+    </PipingNetworkSegment>
+  </PipingNetworkSystem>
+  <PipingNetworkSystem ID="P_102_T102_P105" TagName="8&quot;-GM.102.00045-B03N-N" ComponentClass="PipingNetworkSystem" ComponentClassURI="http://data.posccaesar.org/rdl/RDS270359">
+    <GenericAttributes Number="11" Set="DexpiAttributes">
+      <GenericAttribute Name="LineNumber" Format="string" Value="8&quot;-GM.102.00045-B03N-N"/>
+      <GenericAttribute Name="FluidCode" Format="string" Value="GM"/>
+      <GenericAttribute Name="ServiceType" Format="string" Value="PROCESS_FLOW"/>
+      <GenericAttribute Name="PipingClassCode" Format="string" Value="B03N"/>
+      <GenericAttribute Name="InsulationCode" Format="string" Value="N"/>
+      <GenericAttribute Name="SizeInch" Format="string" Value="8"/>
+      <GenericAttribute Name="OperatingPressureBara" Format="double" Value="1.2"/>
+      <GenericAttribute Name="OperatingTempC" Format="double" Value="59.0"/>
+      <GenericAttribute Name="ProcessNode" Format="string" Value="Node-1: Rich MEG Reception &amp; Flash"/>
+      <GenericAttribute Name="SourService" Format="string" Value="true"/>
+      <GenericAttribute Name="Description" Format="string" Value="Rich MEG suction to feed pumps"/>
+    </GenericAttributes>
+    <PipingNetworkSegment ID="P_102_T102_P105_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
+      <Connection FromID="EQ_102_T102" ToID="EQ_102_P105" FromNode="OUT" ToNode="IN"/>
+      <PipingComponent ID="V_102_BV01" TagName="102-BV-0101" ComponentClass="Valve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416204">
+        <GenericAttributes Number="8" Set="DexpiAttributes">
+          <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-BV-0101"/>
+          <GenericAttribute Name="SubType" Format="string" Value="Ball Valve"/>
+          <GenericAttribute Name="NormalPosition" Format="string" Value="NO"/>
+          <GenericAttribute Name="TightShutOff" Format="string" Value="false"/>
+          <GenericAttribute Name="FullBore" Format="string" Value="false"/>
+          <GenericAttribute Name="IsolationBoundary" Format="string" Value="true"/>
+          <GenericAttribute Name="DoubleBlockAndBleed" Format="string" Value="false"/>
+          <GenericAttribute Name="SpectacleBlind" Format="string" Value="false"/>
+        </GenericAttributes>
+      </PipingComponent>
+    </PipingNetworkSegment>
+  </PipingNetworkSystem>
+  <PipingNetworkSystem ID="P_102_P105_U101" TagName="6&quot;-GM.102.10001-B03N-N" ComponentClass="PipingNetworkSystem" ComponentClassURI="http://data.posccaesar.org/rdl/RDS270359">
+    <GenericAttributes Number="11" Set="DexpiAttributes">
+      <GenericAttribute Name="LineNumber" Format="string" Value="6&quot;-GM.102.10001-B03N-N"/>
+      <GenericAttribute Name="FluidCode" Format="string" Value="GM"/>
+      <GenericAttribute Name="ServiceType" Format="string" Value="PROCESS_FLOW"/>
+      <GenericAttribute Name="PipingClassCode" Format="string" Value="B03N"/>
+      <GenericAttribute Name="InsulationCode" Format="string" Value="N"/>
+      <GenericAttribute Name="SizeInch" Format="string" Value="6"/>
+      <GenericAttribute Name="OperatingPressureBara" Format="double" Value="14.8"/>
+      <GenericAttribute Name="OperatingTempC" Format="double" Value="59.0"/>
+      <GenericAttribute Name="ProcessNode" Format="string" Value="Node-2: MEG Regeneration Column &amp; Overhead"/>
+      <GenericAttribute Name="SourService" Format="string" Value="true"/>
+      <GenericAttribute Name="Description" Format="string" Value="Rich MEG distributed to Regeneration Train 102-U-101"/>
+    </GenericAttributes>
+    <PipingNetworkSegment ID="P_102_P105_U101_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
+      <Connection FromID="EQ_102_P105" ToID="EQ_102_C101" FromNode="OUT" ToNode="IN"/>
+      <PipingComponent ID="V_102_SDV5010" TagName="102-SDV-5010" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
+        <GenericAttributes Number="10" Set="DexpiAttributes">
+          <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-SDV-5010"/>
+          <GenericAttribute Name="SubType" Format="string" Value="Train Feed SDV"/>
+          <GenericAttribute Name="FailPosition" Format="string" Value="FC"/>
+          <GenericAttribute Name="NormalPosition" Format="string" Value="NO"/>
+          <GenericAttribute Name="TightShutOff" Format="string" Value="true"/>
+          <GenericAttribute Name="FullBore" Format="string" Value="false"/>
+          <GenericAttribute Name="InterlockLevel" Format="string" Value="SD3-102"/>
+          <GenericAttribute Name="IsolationBoundary" Format="string" Value="true"/>
+          <GenericAttribute Name="DoubleBlockAndBleed" Format="string" Value="false"/>
+          <GenericAttribute Name="SpectacleBlind" Format="string" Value="true"/>
+        </GenericAttributes>
+      </PipingComponent>
+      <PipingComponent ID="V_102_FV5012" TagName="102-FV-5012" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
+        <GenericAttributes Number="9" Set="DexpiAttributes">
+          <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-FV-5012"/>
+          <GenericAttribute Name="SubType" Format="string" Value="Equalized Flow Control Valve"/>
+          <GenericAttribute Name="FailPosition" Format="string" Value="FC"/>
+          <GenericAttribute Name="NormalPosition" Format="string" Value="NO"/>
+          <GenericAttribute Name="TightShutOff" Format="string" Value="false"/>
+          <GenericAttribute Name="FullBore" Format="string" Value="false"/>
+          <GenericAttribute Name="IsolationBoundary" Format="string" Value="false"/>
+          <GenericAttribute Name="DoubleBlockAndBleed" Format="string" Value="false"/>
+          <GenericAttribute Name="SpectacleBlind" Format="string" Value="false"/>
+        </GenericAttributes>
+      </PipingComponent>
+    </PipingNetworkSegment>
+  </PipingNetworkSystem>
+  <PipingNetworkSystem ID="P_102_C101_D103" TagName="6&quot;-WS.102.10003-B01-H" ComponentClass="PipingNetworkSystem" ComponentClassURI="http://data.posccaesar.org/rdl/RDS270359">
+    <GenericAttributes Number="11" Set="DexpiAttributes">
+      <GenericAttribute Name="LineNumber" Format="string" Value="6&quot;-WS.102.10003-B01-H"/>
+      <GenericAttribute Name="FluidCode" Format="string" Value="WS"/>
+      <GenericAttribute Name="ServiceType" Format="string" Value="PROCESS_FLOW"/>
+      <GenericAttribute Name="PipingClassCode" Format="string" Value="B01"/>
+      <GenericAttribute Name="InsulationCode" Format="string" Value="H"/>
+      <GenericAttribute Name="SizeInch" Format="string" Value="6"/>
+      <GenericAttribute Name="OperatingPressureBara" Format="double" Value="1.1"/>
+      <GenericAttribute Name="OperatingTempC" Format="double" Value="95.0"/>
+      <GenericAttribute Name="ProcessNode" Format="string" Value="Node-2: MEG Regeneration Column &amp; Overhead"/>
+      <GenericAttribute Name="SourService" Format="string" Value="true"/>
+      <GenericAttribute Name="Description" Format="string" Value="Still Column overhead vapor through 102-A-101 to Reflux Drum"/>
+    </GenericAttributes>
+    <PipingNetworkSegment ID="P_102_C101_D103_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
+      <Connection FromID="EQ_102_C101" ToID="EQ_102_D103" FromNode="OUT" ToNode="IN"/>
+      <PipingComponent ID="V_102_PSV_C101" TagName="102-PSV-5020" ComponentClass="SafetyValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416564">
+        <GenericAttributes Number="10" Set="DexpiAttributes">
+          <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-PSV-5020"/>
+          <GenericAttribute Name="SubType" Format="string" Value="PSV to FB9/FB10"/>
+          <GenericAttribute Name="NormalPosition" Format="string" Value="NO"/>
+          <GenericAttribute Name="CarSeal" Format="string" Value="CSO"/>
+          <GenericAttribute Name="TightShutOff" Format="string" Value="false"/>
+          <GenericAttribute Name="FullBore" Format="string" Value="false"/>
+          <GenericAttribute Name="SetPressureBarg" Format="double" Value="3.5"/>
+          <GenericAttribute Name="IsolationBoundary" Format="string" Value="false"/>
+          <GenericAttribute Name="DoubleBlockAndBleed" Format="string" Value="false"/>
+          <GenericAttribute Name="SpectacleBlind" Format="string" Value="false"/>
+        </GenericAttributes>
+      </PipingComponent>
+    </PipingNetworkSegment>
+  </PipingNetworkSystem>
+  <PipingNetworkSystem ID="P_102_D103_U109" TagName="4&quot;-WS.102.10001-B03-H" ComponentClass="PipingNetworkSystem" ComponentClassURI="http://data.posccaesar.org/rdl/RDS270359">
+    <GenericAttributes Number="11" Set="DexpiAttributes">
+      <GenericAttribute Name="LineNumber" Format="string" Value="4&quot;-WS.102.10001-B03-H"/>
+      <GenericAttribute Name="FluidCode" Format="string" Value="WS"/>
+      <GenericAttribute Name="ServiceType" Format="string" Value="PROCESS_FLOW"/>
+      <GenericAttribute Name="PipingClassCode" Format="string" Value="B03"/>
+      <GenericAttribute Name="InsulationCode" Format="string" Value="H"/>
+      <GenericAttribute Name="SizeInch" Format="string" Value="4"/>
+      <GenericAttribute Name="OperatingPressureBara" Format="double" Value="4.3"/>
+      <GenericAttribute Name="OperatingTempC" Format="double" Value="90.0"/>
+      <GenericAttribute Name="ProcessNode" Format="string" Value="Node-2: MEG Regeneration Column &amp; Overhead"/>
+      <GenericAttribute Name="SourService" Format="string" Value="true"/>
+      <GenericAttribute Name="Description" Format="string" Value="Excess sour water to Unit 109"/>
+    </GenericAttributes>
+    <PipingNetworkSegment ID="P_102_D103_U109_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
+      <Connection FromID="EQ_102_D103" ToID="U109_SWS" FromNode="OUT" ToNode="IN"/>
+      <PipingComponent ID="V_102_LV5039" TagName="102-LV-5039" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
+        <GenericAttributes Number="9" Set="DexpiAttributes">
+          <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-LV-5039"/>
+          <GenericAttribute Name="SubType" Format="string" Value="Sour Water Level Control"/>
+          <GenericAttribute Name="FailPosition" Format="string" Value="FC"/>
+          <GenericAttribute Name="NormalPosition" Format="string" Value="NO"/>
+          <GenericAttribute Name="TightShutOff" Format="string" Value="false"/>
+          <GenericAttribute Name="FullBore" Format="string" Value="false"/>
+          <GenericAttribute Name="IsolationBoundary" Format="string" Value="true"/>
+          <GenericAttribute Name="DoubleBlockAndBleed" Format="string" Value="false"/>
+          <GenericAttribute Name="SpectacleBlind" Format="string" Value="false"/>
+        </GenericAttributes>
+      </PipingComponent>
+    </PipingNetworkSegment>
+  </PipingNetworkSystem>
+  <PipingNetworkSystem ID="P_102_C101_FLARE" TagName="4&quot;-FS10.102.60003-B03-N" ComponentClass="PipingNetworkSystem" ComponentClassURI="http://data.posccaesar.org/rdl/RDS270359">
+    <GenericAttributes Number="9" Set="DexpiAttributes">
+      <GenericAttribute Name="LineNumber" Format="string" Value="4&quot;-FS10.102.60003-B03-N"/>
+      <GenericAttribute Name="FluidCode" Format="string" Value="FS10"/>
+      <GenericAttribute Name="ServiceType" Format="string" Value="RELIEF_TO_FLARE"/>
+      <GenericAttribute Name="PipingClassCode" Format="string" Value="B03"/>
+      <GenericAttribute Name="InsulationCode" Format="string" Value="N"/>
+      <GenericAttribute Name="SizeInch" Format="string" Value="4"/>
+      <GenericAttribute Name="ProcessNode" Format="string" Value="Node-2: MEG Regeneration Column &amp; Overhead"/>
+      <GenericAttribute Name="SourService" Format="string" Value="true"/>
+      <GenericAttribute Name="Description" Format="string" Value="Offgas &amp; relief to Sour/LP Flare"/>
+    </GenericAttributes>
+    <PipingNetworkSegment ID="P_102_C101_FLARE_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
+      <Connection FromID="EQ_102_D103" ToID="FLARE_FS9" FromNode="OUT" ToNode="IN"/>
+    </PipingNetworkSegment>
+  </PipingNetworkSystem>
+  <PipingNetworkSystem ID="P_102_LEAN_T101" TagName="6&quot;-GM.102.00039-B01-P" ComponentClass="PipingNetworkSystem" ComponentClassURI="http://data.posccaesar.org/rdl/RDS270359">
+    <GenericAttributes Number="11" Set="DexpiAttributes">
+      <GenericAttribute Name="LineNumber" Format="string" Value="6&quot;-GM.102.00039-B01-P"/>
+      <GenericAttribute Name="FluidCode" Format="string" Value="GM"/>
+      <GenericAttribute Name="ServiceType" Format="string" Value="PROCESS_FLOW"/>
+      <GenericAttribute Name="PipingClassCode" Format="string" Value="B01"/>
+      <GenericAttribute Name="InsulationCode" Format="string" Value="P"/>
+      <GenericAttribute Name="SizeInch" Format="string" Value="6"/>
+      <GenericAttribute Name="OperatingPressureBara" Format="double" Value="4.0"/>
+      <GenericAttribute Name="OperatingTempC" Format="double" Value="70.0"/>
+      <GenericAttribute Name="ProcessNode" Format="string" Value="Node-3: Lean MEG Storage &amp; 200 bara Injection"/>
+      <GenericAttribute Name="SourService" Format="string" Value="false"/>
+      <GenericAttribute Name="Description" Format="string" Value="Regenerated Lean MEG from 102-P-107 to Lean MEG Tanks 102-T-101A/B"/>
+    </GenericAttributes>
+    <PipingNetworkSegment ID="P_102_LEAN_T101_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
+      <Connection FromID="EQ_102_C101" ToID="EQ_102_T101" FromNode="OUT" ToNode="IN"/>
+      <PipingComponent ID="V_102_PRV_T101" TagName="102-PRV-0106A/B" ComponentClass="SafetyValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416564">
+        <GenericAttributes Number="10" Set="DexpiAttributes">
+          <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-PRV-0106A/B"/>
+          <GenericAttribute Name="SubType" Format="string" Value="Pressure/Vacuum Relief Valve (-5/+25 mbar) + Flame Arrestor GH"/>
+          <GenericAttribute Name="NormalPosition" Format="string" Value="NO"/>
+          <GenericAttribute Name="CarSeal" Format="string" Value="CSO"/>
+          <GenericAttribute Name="TightShutOff" Format="string" Value="false"/>
+          <GenericAttribute Name="FullBore" Format="string" Value="false"/>
+          <GenericAttribute Name="SetPressureBarg" Format="double" Value="0.025"/>
+          <GenericAttribute Name="IsolationBoundary" Format="string" Value="false"/>
+          <GenericAttribute Name="DoubleBlockAndBleed" Format="string" Value="false"/>
+          <GenericAttribute Name="SpectacleBlind" Format="string" Value="false"/>
+        </GenericAttributes>
+      </PipingComponent>
+      <PipingComponent ID="V_102_BV_T101_IN" TagName="102-BV-0108" ComponentClass="Valve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416204">
+        <GenericAttributes Number="8" Set="DexpiAttributes">
+          <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-BV-0108"/>
+          <GenericAttribute Name="SubType" Format="string" Value="Tank Inlet Ball Valve"/>
+          <GenericAttribute Name="NormalPosition" Format="string" Value="NO"/>
+          <GenericAttribute Name="TightShutOff" Format="string" Value="false"/>
+          <GenericAttribute Name="FullBore" Format="string" Value="false"/>
+          <GenericAttribute Name="IsolationBoundary" Format="string" Value="true"/>
+          <GenericAttribute Name="DoubleBlockAndBleed" Format="string" Value="false"/>
+          <GenericAttribute Name="SpectacleBlind" Format="string" Value="true"/>
+        </GenericAttributes>
+      </PipingComponent>
+    </PipingNetworkSegment>
+  </PipingNetworkSystem>
+  <PipingNetworkSystem ID="P_102_T101_P103" TagName="6&quot;-GM.102.00006-B01-N" ComponentClass="PipingNetworkSystem" ComponentClassURI="http://data.posccaesar.org/rdl/RDS270359">
+    <GenericAttributes Number="11" Set="DexpiAttributes">
+      <GenericAttribute Name="LineNumber" Format="string" Value="6&quot;-GM.102.00006-B01-N"/>
+      <GenericAttribute Name="FluidCode" Format="string" Value="GM"/>
+      <GenericAttribute Name="ServiceType" Format="string" Value="PROCESS_FLOW"/>
+      <GenericAttribute Name="PipingClassCode" Format="string" Value="B01"/>
+      <GenericAttribute Name="InsulationCode" Format="string" Value="N"/>
+      <GenericAttribute Name="SizeInch" Format="string" Value="6"/>
+      <GenericAttribute Name="OperatingPressureBara" Format="double" Value="1.2"/>
+      <GenericAttribute Name="OperatingTempC" Format="double" Value="70.0"/>
+      <GenericAttribute Name="ProcessNode" Format="string" Value="Node-3: Lean MEG Storage &amp; 200 bara Injection"/>
+      <GenericAttribute Name="SourService" Format="string" Value="false"/>
+      <GenericAttribute Name="Description" Format="string" Value="Lean MEG tank outlet to Booster Pumps"/>
+    </GenericAttributes>
+    <PipingNetworkSegment ID="P_102_T101_P103_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
+      <Connection FromID="EQ_102_T101" ToID="EQ_102_P103" FromNode="OUT" ToNode="IN"/>
+      <PipingComponent ID="V_102_BV_T101_OUT" TagName="102-BV-0109" ComponentClass="Valve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416204">
+        <GenericAttributes Number="8" Set="DexpiAttributes">
+          <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-BV-0109"/>
+          <GenericAttribute Name="SubType" Format="string" Value="Tank Outlet Ball Valve"/>
+          <GenericAttribute Name="NormalPosition" Format="string" Value="NO"/>
+          <GenericAttribute Name="TightShutOff" Format="string" Value="false"/>
+          <GenericAttribute Name="FullBore" Format="string" Value="false"/>
+          <GenericAttribute Name="IsolationBoundary" Format="string" Value="true"/>
+          <GenericAttribute Name="DoubleBlockAndBleed" Format="string" Value="false"/>
+          <GenericAttribute Name="SpectacleBlind" Format="string" Value="false"/>
+        </GenericAttributes>
+      </PipingComponent>
+    </PipingNetworkSegment>
+  </PipingNetworkSystem>
+  <PipingNetworkSystem ID="P_102_P103_P102" TagName="6&quot;-GM.102.00008-B01-N" ComponentClass="PipingNetworkSystem" ComponentClassURI="http://data.posccaesar.org/rdl/RDS270359">
+    <GenericAttributes Number="11" Set="DexpiAttributes">
+      <GenericAttribute Name="LineNumber" Format="string" Value="6&quot;-GM.102.00008-B01-N"/>
+      <GenericAttribute Name="FluidCode" Format="string" Value="GM"/>
+      <GenericAttribute Name="ServiceType" Format="string" Value="PROCESS_FLOW"/>
+      <GenericAttribute Name="PipingClassCode" Format="string" Value="B01"/>
+      <GenericAttribute Name="InsulationCode" Format="string" Value="N"/>
+      <GenericAttribute Name="SizeInch" Format="string" Value="6"/>
+      <GenericAttribute Name="OperatingPressureBara" Format="double" Value="8.0"/>
+      <GenericAttribute Name="OperatingTempC" Format="double" Value="70.0"/>
+      <GenericAttribute Name="ProcessNode" Format="string" Value="Node-3: Lean MEG Storage &amp; 200 bara Injection"/>
+      <GenericAttribute Name="SourService" Format="string" Value="false"/>
+      <GenericAttribute Name="Description" Format="string" Value="Booster pump discharge to HP MEG Injection Pumps"/>
+    </GenericAttributes>
+    <PipingNetworkSegment ID="P_102_P103_P102_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
+      <Connection FromID="EQ_102_P103" ToID="EQ_102_P102" FromNode="OUT" ToNode="IN"/>
+      <PipingComponent ID="V_102_BV_P102_IN" TagName="102-BV-0110" ComponentClass="Valve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416204">
+        <GenericAttributes Number="8" Set="DexpiAttributes">
+          <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-BV-0110"/>
+          <GenericAttribute Name="SubType" Format="string" Value="HP Pump Suction Valve"/>
+          <GenericAttribute Name="NormalPosition" Format="string" Value="NO"/>
+          <GenericAttribute Name="TightShutOff" Format="string" Value="false"/>
+          <GenericAttribute Name="FullBore" Format="string" Value="false"/>
+          <GenericAttribute Name="IsolationBoundary" Format="string" Value="true"/>
+          <GenericAttribute Name="DoubleBlockAndBleed" Format="string" Value="false"/>
+          <GenericAttribute Name="SpectacleBlind" Format="string" Value="false"/>
+        </GenericAttributes>
+      </PipingComponent>
+    </PipingNetworkSegment>
+  </PipingNetworkSystem>
+  <PipingNetworkSystem ID="P_102_P102_OFFSHORE" TagName="4&quot;-GM.102.00020-H01-N" ComponentClass="PipingNetworkSystem" ComponentClassURI="http://data.posccaesar.org/rdl/RDS270359">
+    <GenericAttributes Number="11" Set="DexpiAttributes">
+      <GenericAttribute Name="LineNumber" Format="string" Value="4&quot;-GM.102.00020-H01-N"/>
+      <GenericAttribute Name="FluidCode" Format="string" Value="GM"/>
+      <GenericAttribute Name="ServiceType" Format="string" Value="PROCESS_FLOW"/>
+      <GenericAttribute Name="PipingClassCode" Format="string" Value="H01"/>
+      <GenericAttribute Name="InsulationCode" Format="string" Value="N"/>
+      <GenericAttribute Name="SizeInch" Format="string" Value="4"/>
+      <GenericAttribute Name="OperatingPressureBara" Format="double" Value="200.0"/>
+      <GenericAttribute Name="OperatingTempC" Format="double" Value="70.0"/>
+      <GenericAttribute Name="ProcessNode" Format="string" Value="Node-3: Lean MEG Storage &amp; 200 bara Injection"/>
+      <GenericAttribute Name="SourService" Format="string" Value="false"/>
+      <GenericAttribute Name="Description" Format="string" Value="200 bara Lean MEG injection to Offshore SPD10/SPD11 &amp; Unit 100"/>
+    </GenericAttributes>
+    <PipingNetworkSegment ID="P_102_P102_OFFSHORE_seg" ComponentClass="PipingNetworkSegment" ComponentClassURI="http://data.posccaesar.org/rdl/RDS267704" DualFlow="false">
+      <Connection FromID="EQ_102_P102" ToID="OFFSHORE_SPD" FromNode="OUT" ToNode="IN"/>
+      <PipingComponent ID="V_102_PSV_P102" TagName="102-PSV-0120" ComponentClass="SafetyValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416564">
+        <GenericAttributes Number="10" Set="DexpiAttributes">
+          <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-PSV-0120"/>
+          <GenericAttribute Name="SubType" Format="string" Value="Thermal/Blocked-Discharge PSV (Return to 102-T-101)"/>
+          <GenericAttribute Name="NormalPosition" Format="string" Value="NO"/>
+          <GenericAttribute Name="CarSeal" Format="string" Value="CSO"/>
+          <GenericAttribute Name="TightShutOff" Format="string" Value="false"/>
+          <GenericAttribute Name="FullBore" Format="string" Value="false"/>
+          <GenericAttribute Name="SetPressureBarg" Format="double" Value="250.0"/>
+          <GenericAttribute Name="IsolationBoundary" Format="string" Value="false"/>
+          <GenericAttribute Name="DoubleBlockAndBleed" Format="string" Value="false"/>
+          <GenericAttribute Name="SpectacleBlind" Format="string" Value="false"/>
+        </GenericAttributes>
+      </PipingComponent>
+      <PipingComponent ID="V_102_CHK_P102" TagName="102-CHK-0120" ComponentClass="CheckValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416294">
+        <GenericAttributes Number="9" Set="DexpiAttributes">
+          <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-CHK-0120"/>
+          <GenericAttribute Name="SubType" Format="string" Value="HP Discharge Check Valve"/>
+          <GenericAttribute Name="NormalPosition" Format="string" Value="NO"/>
+          <GenericAttribute Name="TightShutOff" Format="string" Value="false"/>
+          <GenericAttribute Name="FullBore" Format="string" Value="false"/>
+          <GenericAttribute Name="IsolationBoundary" Format="string" Value="false"/>
+          <GenericAttribute Name="DoubleBlockAndBleed" Format="string" Value="false"/>
+          <GenericAttribute Name="SpectacleBlind" Format="string" Value="false"/>
+          <GenericAttribute Name="Notes" Format="string" Value="Prevents offshore pipeline backflow"/>
+        </GenericAttributes>
+      </PipingComponent>
+      <PipingComponent ID="V_102_SDV_EXP" TagName="102-SDV-0122" ComponentClass="ControlValve" ComponentClassURI="http://data.posccaesar.org/rdl/RDS416339">
+        <GenericAttributes Number="10" Set="DexpiAttributes">
+          <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-SDV-0122"/>
+          <GenericAttribute Name="SubType" Format="string" Value="HP Export SDV"/>
+          <GenericAttribute Name="FailPosition" Format="string" Value="FC"/>
+          <GenericAttribute Name="NormalPosition" Format="string" Value="NO"/>
+          <GenericAttribute Name="TightShutOff" Format="string" Value="true"/>
+          <GenericAttribute Name="FullBore" Format="string" Value="false"/>
+          <GenericAttribute Name="InterlockLevel" Format="string" Value="ESD1-102"/>
+          <GenericAttribute Name="IsolationBoundary" Format="string" Value="true"/>
+          <GenericAttribute Name="DoubleBlockAndBleed" Format="string" Value="true"/>
+          <GenericAttribute Name="SpectacleBlind" Format="string" Value="true"/>
+        </GenericAttributes>
+      </PipingComponent>
+    </PipingNetworkSegment>
+  </PipingNetworkSystem>
+  <ProcessInstrumentationFunction ID="I_102_LT0106" TagName="102-LT-0106A/B" ComponentClass="ProcessInstrumentationFunction" ComponentClassURI="http://sandbox.dexpi.org/rdl/ProcessInstrumentationFunction">
+    <GenericAttributes Number="7" Set="DexpiAttributes">
+      <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-LT-0106A/B"/>
+      <GenericAttribute Name="Variable" Format="string" Value="Level"/>
+      <GenericAttribute Name="Function" Format="string" Value="LT/LAHH/LALL"/>
+      <GenericAttribute Name="Location" Format="string" Value="PCS"/>
+      <GenericAttribute Name="Alarms" Format="string" Value="LAH, LAHH, LAL, LALL"/>
+      <GenericAttribute Name="SafetyLevel" Format="string" Value="SD3-102"/>
+      <GenericAttribute Name="Description" Format="string" Value="Lean MEG tank LALL trips booster &amp; HP injection pumps to prevent dry-run"/>
+    </GenericAttributes>
+    <Association Type="measures" ItemID="EQ_102_T101"/>
+    <Association Type="triggers_safety_trip" ItemID="EQ_102_P103"/>
+    <Association Type="triggers_safety_trip" ItemID="EQ_102_P102"/>
+  </ProcessInstrumentationFunction>
+  <ProcessInstrumentationFunction ID="I_102_PCV0106" TagName="102-PCV-0106A/B" ComponentClass="ProcessInstrumentationFunction" ComponentClassURI="http://sandbox.dexpi.org/rdl/ProcessInstrumentationFunction">
+    <GenericAttributes Number="6" Set="DexpiAttributes">
+      <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-PCV-0106A/B"/>
+      <GenericAttribute Name="Variable" Format="string" Value="Pressure"/>
+      <GenericAttribute Name="Function" Format="string" Value="PCV"/>
+      <GenericAttribute Name="Location" Format="string" Value="PCS"/>
+      <GenericAttribute Name="Setpoint" Format="string" Value="+10 mbar"/>
+      <GenericAttribute Name="Description" Format="string" Value="Nitrogen blanketing pressure regulator preventing air ingress and tank vacuum collapse"/>
+    </GenericAttributes>
+    <Association Type="measures" ItemID="EQ_102_T101"/>
+  </ProcessInstrumentationFunction>
+  <ProcessInstrumentationFunction ID="I_102_TIC5045" TagName="102-TIC-5045" ComponentClass="ProcessInstrumentationFunction" ComponentClassURI="http://sandbox.dexpi.org/rdl/ProcessInstrumentationFunction">
+    <GenericAttributes Number="8" Set="DexpiAttributes">
+      <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-TIC-5045"/>
+      <GenericAttribute Name="Variable" Format="string" Value="Temperature"/>
+      <GenericAttribute Name="Function" Format="string" Value="TIC/TAHH"/>
+      <GenericAttribute Name="Location" Format="string" Value="PCS"/>
+      <GenericAttribute Name="Alarms" Format="string" Value="TAH, TAHH"/>
+      <GenericAttribute Name="SafetyLevel" Format="string" Value="SD3-102"/>
+      <GenericAttribute Name="Setpoint" Format="string" Value="140 degC"/>
+      <GenericAttribute Name="Description" Format="string" Value="Reboiler high temperature trip prevents MEG thermal degradation"/>
+    </GenericAttributes>
+    <Association Type="measures" ItemID="EQ_102_C101"/>
+  </ProcessInstrumentationFunction>
+  <ProcessInstrumentationFunction ID="I_102_PT_INJ" TagName="102-PT-0125" ComponentClass="ProcessInstrumentationFunction" ComponentClassURI="http://sandbox.dexpi.org/rdl/ProcessInstrumentationFunction">
+    <GenericAttributes Number="8" Set="DexpiAttributes">
+      <GenericAttribute Name="TagNameAssignmentClass" Format="string" Value="102-PT-0125"/>
+      <GenericAttribute Name="Variable" Format="string" Value="Pressure"/>
+      <GenericAttribute Name="Function" Format="string" Value="PT/PAHH"/>
+      <GenericAttribute Name="Location" Format="string" Value="PCS"/>
+      <GenericAttribute Name="Alarms" Format="string" Value="PAH, PAHH"/>
+      <GenericAttribute Name="SafetyLevel" Format="string" Value="SD2-102"/>
+      <GenericAttribute Name="Setpoint" Format="string" Value="225 barg"/>
+      <GenericAttribute Name="Description" Format="string" Value="HP injection discharge PAHH trips 102-P-102A/B/C"/>
+    </GenericAttributes>
+    <Association Type="measures" ItemID="P_102_P102_OFFSHORE"/>
+    <Association Type="triggers_safety_trip" ItemID="EQ_102_P102"/>
+    <Association Type="triggers_safety_trip" ItemID="V_102_SDV_EXP"/>
+  </ProcessInstrumentationFunction>
+</PlantModel>

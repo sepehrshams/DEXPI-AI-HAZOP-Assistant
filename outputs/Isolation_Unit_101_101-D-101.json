@@ -1,0 +1,102 @@
+{
+  "engine": "offline_dexpi_graph_engine",
+  "target_tag": "101-D-101",
+  "target_service": "Feed Gas K.O. Drum",
+  "work_scope": "Internal Inspection / Vessel Entry",
+  "isolation_standard": "Double Block & Bleed (DBB) + ایزولاسیون قطعی با بلیند (Spade / Spectacle Blind)",
+  "hazard_warnings": [
+    "خطر گاز سمی و کشنده H2S: استفاده از دستگاه تنفسی SCBA، دتکتور شخصی H2S و حضور نفر ایمنی (Standby Man) حین نصب بلیند الزامی است.",
+    "فشار کاری بسیار بالا (66.3 bara): شیر کنترلی (CV) و چک‌ولو به‌تنهایی مجاز به ایزولاسیون نیستند؛ DBB + بلیند مکانیکی (SP/BL) اجباری است."
+  ],
+  "boundary_isolation_points": [
+    {
+      "loto_tag": "LOTO-01",
+      "line_number": "24\"-G.101.10001-F23S-C",
+      "direction": "INLET (PROCESS_FLOW)",
+      "connected_to": "UNIT-100-FEED",
+      "valves": [
+        "101-ESDV-0005",
+        "101-SDV-0007"
+      ],
+      "psv_or_check": [],
+      "isolation_method": "Double Block & Bleed (DBB) + Positive Isolation (Spade / Spectacle Blind SP/BL)",
+      "piping_class": "F23S"
+    },
+    {
+      "loto_tag": "LOTO-02",
+      "line_number": "10\"-FA9.101.10001-B23S-N",
+      "direction": "OUTLET (RELIEF_TO_FLARE)",
+      "connected_to": "FA9-HP-FLARE",
+      "valves": [
+        "101-BDV-0011"
+      ],
+      "psv_or_check": [
+        "101-PSV-0006"
+      ],
+      "isolation_method": "Close & Lock ONLY AFTER full depressurization & draining (Verify CSO on PSV bypass/isolation)",
+      "piping_class": "B23S"
+    },
+    {
+      "loto_tag": "LOTO-03",
+      "line_number": "2\"-HC.101.10001-F03S-N",
+      "direction": "OUTLET (DRAIN)",
+      "connected_to": "DR-CLOSED-DRAIN",
+      "valves": [
+        "101-SDV-0010",
+        "101-LV-0006"
+      ],
+      "psv_or_check": [],
+      "isolation_method": "Double Block & Bleed (DBB) + Positive Isolation (Spade / Spectacle Blind SP/BL)",
+      "piping_class": "F03S"
+    },
+    {
+      "loto_tag": "LOTO-04",
+      "line_number": "24\"-G.101.10002-F23S-C",
+      "direction": "OUTLET (PROCESS_FLOW)",
+      "connected_to": "101-F-101",
+      "valves": [
+        "101-BV-1001"
+      ],
+      "psv_or_check": [],
+      "isolation_method": "Double Block & Bleed (DBB) + Positive Isolation (Spade / Spectacle Blind SP/BL)",
+      "piping_class": "F23S"
+    }
+  ],
+  "depressurization_and_purge": {
+    "blowdown_path": "101-BDV-0011 on 10\"-FA9.101.10001-B23S-N → FA9-HP-FLARE",
+    "drain_path": "2\"-HC.101.10001-F03S-N → DR-CLOSED-DRAIN",
+    "purge_medium": "Nitrogen (N2) → Air (only if confined-space entry)",
+    "gas_test_criteria": [
+      "LEL = 0%",
+      "H2S < 1 ppm",
+      "O2 = 20.9% (Entry) / < 1% (Pre-startup inerting)",
+      "Pressure = 0 barg (Zero Energy)"
+    ]
+  },
+  "isolation_steps": [
+    "۱. صدور پروانه کار (PTW) و گواهی ایزولاسیون (ICC) برای تجهیز 101-D-101 (Internal Inspection / Vessel Entry) و هماهنگی با اتاق کنترل PCS.",
+    "۲. توقف عادی/تخلیه بار 101-D-101 و انتقال به ردیف/تجهیز رزرو (در صورت وجود).",
+    "۴. بستن و قفل‌کردن (LOTO) تمامی شیرهای مرزی روی 4 خط متصل (101-ESDV-0005, 101-BDV-0011, 101-SDV-0010, 101-BV-1001).",
+    "۵. تخلیه فشار (Depressurization) به فلر از مسیر: 101-BDV-0011 on 10\"-FA9.101.10001-B23S-N → FA9-HP-FLARE تا رسیدن گیج محلی (PG) به فشار صفر (0 barg).",
+    "۶. تخلیه کامل مایعات به شبکه درین بسته (2\"-HC.101.10001-F03S-N → DR-CLOSED-DRAIN) از نقاط LPT و چک‌کردن عدم نشتی شیرهای مرزی (Bleed Check).",
+    "۷. پرجینگ با نیتروژن (N2 Purge) از اتصال Utility Station تا رسیدن به LEL < 1% و H2S < 1 ppm (در صورت ورود به فضای بسته: تهویه هوا تا O2 = 20.9%).",
+    "۸. نصب بلیند/اسپید (SP/BL) با کلاس فشاری منطبق با کلاس لوله‌کشی روی تمام نقاط مرزی (LOTO-01, LOTO-02, LOTO-03, LOTO-04) و ثبت در دفترچه Blind List.",
+    "۹. انجام تست گاز نهایی توسط افسر ایمنی (Gas Tester)، تایید Zero-Energy و تحویل تجهیز به تیم تعمیرات."
+  ],
+  "deisolation_steps": [
+    "۱. اتمام تعمیرات، بستن منهول‌ها (MW) و بازرسی نهایی نظافت داخلی (Box-Up Inspection).",
+    "۲. بازکردن بلیندها (De-blinding) مطابق Blind List و جایگزینی گسکت‌های نو.",
+    "۳. پرجینگ با نیتروژن تا حذف کامل اکسیژن (O2 < 1%) و انجام تست نشتی (Leak Test) با N2/گاز فرایندی.",
+    "۴. حصول اطمینان از وضعیت CSO روی تمام PSVها و برداشتن قفل‌های LOTO از شیرهای مرزی و MCC.",
+    "۵. هم‌فشارسازی تدریجی (Pressurization) و برگرداندن تجهیز به سرویس تحت نظارت PCS."
+  ],
+  "highlighted_lines": [
+    "24\"-G.101.10001-F23S-C",
+    "10\"-FA9.101.10001-B23S-N",
+    "2\"-HC.101.10001-F03S-N",
+    "24\"-G.101.10002-F23S-C"
+  ],
+  "highlighted_equipment": [
+    "EQ_101_D101"
+  ]
+}

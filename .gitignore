@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+data/dexpi/from_images/
+*.log
+.DS_Store
+Thumbs.db

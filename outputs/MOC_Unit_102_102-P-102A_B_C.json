@@ -1,0 +1,62 @@
+{
+  "engine": "offline_dexpi_graph_engine",
+  "target_tag": "102-P-102A/B/C",
+  "change_classification": "Permanent",
+  "overall_risk_level": "HIGH",
+  "upstream_tags": [
+    "102-P-103A/B",
+    "102-T-101A/B",
+    "102-C-101/D-102"
+  ],
+  "downstream_tags": [
+    "OFFSHORE-SPD10/11-AND-U100"
+  ],
+  "affected_lines": [
+    "6\"-GM.102.00008-B01-N",
+    "4\"-GM.102.00020-H01-N"
+  ],
+  "executive_summary": "تحلیل MOC برای «Discharge Pressure Increase» روی تجهیز 102-P-102A/B/C (HP MEG Injection Pumps (200 bara, Variable Speed)) با سطح ریسک کلی HIGH. تعداد 3 حوزه تخصصی و 1 تجهیز پایین‌دست در گراف DEXPI تحت تأثیر شناسایی شدند.",
+  "impacted_areas": [
+    {
+      "discipline": "Relief / Flare",
+      "severity": "HIGH",
+      "finding": "حاشیه اطمینان بین فشار پیشنهادی (240.0 bara) و فشار طراحی/تنظیم PSV (250.0 barg) کمتر از ۱۰٪ است؛ ریسک بازشدن مکرر (Simmering/Chattering) روی PSV و افزایش بار فلر وجود دارد.",
+      "affected_tags": [
+        "102-P-102A/B/C",
+        "102-PSV-0120"
+      ]
+    },
+    {
+      "discipline": "Process Topology Propagation (DEXPI Graph)",
+      "severity": "MEDIUM",
+      "finding": "بر اساس پیمایش گراف DEXPI، تغییر در 102-P-102A/B/C به صورت مستقیم بر 3 تجهیز بالادست (102-P-103A/B, 102-T-101A/B, 102-C-101/D-102) و 1 تجهیز پایین‌دست (OFFSHORE-SPD10/11-AND-U100) اثر می‌گذارد.",
+      "affected_tags": [
+        "102-P-103A/B",
+        "102-T-101A/B",
+        "102-C-101/D-102",
+        "OFFSHORE-SPD10/11-AND-U100"
+      ]
+    },
+    {
+      "discipline": "SIS / ESD Interlocks & Control",
+      "severity": "HIGH",
+      "finding": "حلقه‌های ایمنی متصل به 102-P-102A/B/C نیاز به بازبینی Cause & Effect Matrix و Setpoint دارند: 102-LT-0106A/B, 102-PT-0125, 102-SDV-0122.",
+      "affected_tags": [
+        "102-LT-0106A/B",
+        "102-PT-0125",
+        "102-SDV-0122"
+      ]
+    }
+  ],
+  "mandatory_actions_before_startup": [
+    "به‌روزرسانی نقشه‌های P&ID، مدل DEXPI و ماتریس Cause & Effect برای 102-P-102A/B/C و خطوط متصل",
+    "انجام بازبینی HAZOP / LOPA متمرکز بر نود تغییریافته و تایید کفایت PSVها",
+    "اجرای چک‌لیست ایمنی پیش از راه‌اندازی (PSSR) و آموزش اپراتورهای اتاق کنترل (PCS)"
+  ],
+  "required_approvals": [
+    "Process Engineering Lead",
+    "Process Safety / HSE Manager",
+    "Instrumentation & SIS Lead",
+    "Operations Superintendent"
+  ]
+}

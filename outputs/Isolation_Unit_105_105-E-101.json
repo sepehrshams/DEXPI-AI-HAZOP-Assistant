@@ -1,0 +1,116 @@
+{
+  "engine": "offline_dexpi_graph_engine",
+  "target_tag": "105-E-101",
+  "target_service": "Cryogenic Cold Box (Brazed Aluminum Plate-Fin, 36.1 MW, Perlite+N2)",
+  "work_scope": "Cold Box Warm-Up & Valve Maintenance",
+  "isolation_standard": "Double Block & Bleed (DBB) + ایزولاسیون قطعی با بلیند (Spade / Spectacle Blind)",
+  "hazard_warnings": [
+    "خطر سرمای شدید کرایوژنیک (-35.0°C): پیش از بازکردن فلنج باید دیفراستینگ و گرم‌کردن تدریجی با نیتروژن گرم تا دمای محیط انجام شود.",
+    "فشار کاری بسیار بالا (60.5 bara): شیر کنترلی (CV) و چک‌ولو به‌تنهایی مجاز به ایزولاسیون نیستند؛ DBB + بلیند مکانیکی (SP/BL) اجباری است."
+  ],
+  "boundary_isolation_points": [
+    {
+      "loto_tag": "LOTO-01",
+      "line_number": "24\"-G.105.10001-F21-C",
+      "direction": "INLET (PROCESS_FLOW)",
+      "connected_to": "UNIT-104-DRY-GAS",
+      "valves": [
+        "105-ESDV-0001",
+        "105-SDV-0001"
+      ],
+      "psv_or_check": [],
+      "isolation_method": "Double Block & Bleed (DBB) + Positive Isolation (Spade / Spectacle Blind SP/BL)",
+      "piping_class": "F21"
+    },
+    {
+      "loto_tag": "LOTO-02",
+      "line_number": "24\"-G.105.10001-G46-C",
+      "direction": "OUTLET (PROCESS_FLOW)",
+      "connected_to": "105-D-101",
+      "valves": [
+        "Nearest upstream/downstream block valve on 24\"-G.105.10001-G46-C"
+      ],
+      "psv_or_check": [
+        "105-PSV-0010"
+      ],
+      "isolation_method": "Double Block & Bleed (DBB) + Positive Isolation (Spade / Spectacle Blind SP/BL)",
+      "piping_class": "G46"
+    },
+    {
+      "loto_tag": "LOTO-03",
+      "line_number": "24\"-G.105.10001-D46-C",
+      "direction": "INLET (PROCESS_FLOW)",
+      "connected_to": "105-C-101",
+      "valves": [
+        "Nearest upstream/downstream block valve on 24\"-G.105.10001-D46-C"
+      ],
+      "psv_or_check": [
+        "105-PSV-0060"
+      ],
+      "isolation_method": "Double Block & Bleed (DBB) + Positive Isolation (Spade / Spectacle Blind SP/BL)",
+      "piping_class": "D46"
+    },
+    {
+      "loto_tag": "LOTO-04",
+      "line_number": "28\"-G.105.10011-D01-N",
+      "direction": "OUTLET (PROCESS_FLOW)",
+      "connected_to": "105-K-101",
+      "valves": [
+        "105-MOV-0051"
+      ],
+      "psv_or_check": [],
+      "isolation_method": "Double Block & Bleed (DBB) + Positive Isolation (Spade / Spectacle Blind SP/BL)",
+      "piping_class": "D01"
+    },
+    {
+      "loto_tag": "LOTO-05",
+      "line_number": "24\"-FC9.105.10001-B46-N",
+      "direction": "OUTLET (RELIEF_TO_FLARE)",
+      "connected_to": "FC9/FT9-COLD-FLARE",
+      "valves": [
+        "Nearest upstream/downstream block valve on 24\"-FC9.105.10001-B46-N"
+      ],
+      "psv_or_check": [],
+      "isolation_method": "Close & Lock ONLY AFTER full depressurization & draining (Verify CSO on PSV bypass/isolation)",
+      "piping_class": "B46"
+    }
+  ],
+  "depressurization_and_purge": {
+    "blowdown_path": "Relief/Vent via 24\"-FC9.105.10001-B46-N → FC9/FT9-COLD-FLARE",
+    "drain_path": "تخلیه به شبکه درین بسته واحد (DR/DA/DP/MD)",
+    "purge_medium": "Nitrogen (N2) → Air (only if confined-space entry)",
+    "gas_test_criteria": [
+      "LEL = 0%",
+      "Toxic Gas = 0 ppm",
+      "O2 = 20.9% (Entry) / < 1% (Pre-startup inerting)",
+      "Pressure = 0 barg (Zero Energy)"
+    ]
+  },
+  "isolation_steps": [
+    "۱. صدور پروانه کار (PTW) و گواهی ایزولاسیون (ICC) برای تجهیز 105-E-101 (Cold Box Warm-Up & Valve Maintenance) و هماهنگی با اتاق کنترل PCS.",
+    "۲. توقف عادی/تخلیه بار 105-E-101 و انتقال به ردیف/تجهیز رزرو (در صورت وجود).",
+    "۴. بستن و قفل‌کردن (LOTO) تمامی شیرهای مرزی روی 5 خط متصل (105-ESDV-0001, Nearest upstream/downstream block valve on 24\"-G.105.10001-G46-C, Nearest upstream/downstream block valve on 24\"-G.105.10001-D46-C, 105-MOV-0051, Nearest upstream/downstream block valve on 24\"-FC9.105.10001-B46-N).",
+    "۵. تخلیه فشار (Depressurization) به فلر از مسیر: Relief/Vent via 24\"-FC9.105.10001-B46-N → FC9/FT9-COLD-FLARE تا رسیدن گیج محلی (PG) به فشار صفر (0 barg).",
+    "۶. تخلیه کامل مایعات به شبکه درین بسته (DR / DA / DP / MD Closed Drain) از نقاط LPT و چک‌کردن عدم نشتی شیرهای مرزی (Bleed Check).",
+    "۷. پرجینگ با نیتروژن (N2 Purge) از اتصال Utility Station تا رسیدن به LEL < 1% و H2S < 1 ppm (در صورت ورود به فضای بسته: تهویه هوا تا O2 = 20.9%).",
+    "۸. نصب بلیند/اسپید (SP/BL) با کلاس فشاری منطبق با کلاس لوله‌کشی روی تمام نقاط مرزی (LOTO-01, LOTO-02, LOTO-03, LOTO-04, LOTO-05) و ثبت در دفترچه Blind List.",
+    "۹. انجام تست گاز نهایی توسط افسر ایمنی (Gas Tester)، تایید Zero-Energy و تحویل تجهیز به تیم تعمیرات."
+  ],
+  "deisolation_steps": [
+    "۱. اتمام تعمیرات، بستن منهول‌ها (MW) و بازرسی نهایی نظافت داخلی (Box-Up Inspection).",
+    "۲. بازکردن بلیندها (De-blinding) مطابق Blind List و جایگزینی گسکت‌های نو.",
+    "۳. پرجینگ با نیتروژن تا حذف کامل اکسیژن (O2 < 1%) و انجام تست نشتی (Leak Test) با N2/گاز فرایندی.",
+    "۴. حصول اطمینان از وضعیت CSO روی تمام PSVها و برداشتن قفل‌های LOTO از شیرهای مرزی و MCC.",
+    "۵. هم‌فشارسازی تدریجی (Pressurization) و برگرداندن تجهیز به سرویس تحت نظارت PCS."
+  ],
+  "highlighted_lines": [
+    "24\"-G.105.10001-F21-C",
+    "24\"-G.105.10001-G46-C",
+    "24\"-G.105.10001-D46-C",
+    "28\"-G.105.10011-D01-N",
+    "24\"-FC9.105.10001-B46-N"
+  ],
+  "highlighted_equipment": [
+    "EQ_105_E101"
+  ]
+}

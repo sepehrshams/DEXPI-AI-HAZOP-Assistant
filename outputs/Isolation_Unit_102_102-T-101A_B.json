@@ -1,0 +1,72 @@
+{
+  "engine": "offline_dexpi_graph_engine",
+  "target_tag": "102-T-101A/B",
+  "target_service": "Lean MEG Storage Tanks (2 x 1244 m3 Fixed Roof)",
+  "work_scope": "Internal Tank Cleaning & Coating",
+  "isolation_standard": "Single Block + Positive Isolation (Blinding) & LOTO",
+  "hazard_warnings": [
+    "خطر سوختگی حرارتی (70.0°C): تجهیز باید تا زیر 45°C خنک شود."
+  ],
+  "boundary_isolation_points": [
+    {
+      "loto_tag": "LOTO-01",
+      "line_number": "6\"-GM.102.00039-B01-P",
+      "direction": "INLET (PROCESS_FLOW)",
+      "connected_to": "102-C-101/D-102",
+      "valves": [
+        "102-BV-0108"
+      ],
+      "psv_or_check": [
+        "102-PRV-0106A/B"
+      ],
+      "isolation_method": "Single Block Valve Closed, Locked & Tagged (LOTO)",
+      "piping_class": "B01"
+    },
+    {
+      "loto_tag": "LOTO-02",
+      "line_number": "6\"-GM.102.00006-B01-N",
+      "direction": "OUTLET (PROCESS_FLOW)",
+      "connected_to": "102-P-103A/B",
+      "valves": [
+        "102-BV-0109"
+      ],
+      "psv_or_check": [],
+      "isolation_method": "Single Block Valve Closed, Locked & Tagged (LOTO)",
+      "piping_class": "B01"
+    }
+  ],
+  "depressurization_and_purge": {
+    "blowdown_path": "تخلیه به فلر واحد از نزدیک‌ترین BDV / Vent",
+    "drain_path": "تخلیه به شبکه درین بسته واحد (DR/DA/DP/MD)",
+    "purge_medium": "Nitrogen (N2) → Air (only if confined-space entry)",
+    "gas_test_criteria": [
+      "LEL = 0%",
+      "Toxic Gas = 0 ppm",
+      "O2 = 20.9% (Entry) / < 1% (Pre-startup inerting)",
+      "Pressure = 0 barg (Zero Energy)"
+    ]
+  },
+  "isolation_steps": [
+    "۱. صدور پروانه کار (PTW) و گواهی ایزولاسیون (ICC) برای تجهیز 102-T-101A/B (Internal Tank Cleaning & Coating) و هماهنگی با اتاق کنترل PCS.",
+    "۲. توقف عادی/تخلیه بار 102-T-101A/B و انتقال به ردیف/تجهیز رزرو (در صورت وجود).",
+    "۴. بستن و قفل‌کردن (LOTO) تمامی شیرهای مرزی روی 2 خط متصل (102-BV-0108, 102-BV-0109).",
+    "۵. تخلیه فشار (Depressurization) به فلر از مسیر: مسیر ونت/فلر نود تا رسیدن گیج محلی (PG) به فشار صفر (0 barg).",
+    "۶. تخلیه کامل مایعات به شبکه درین بسته (DR / DA / DP / MD Closed Drain) از نقاط LPT و چک‌کردن عدم نشتی شیرهای مرزی (Bleed Check).",
+    "۷. پرجینگ با نیتروژن (N2 Purge) از اتصال Utility Station تا رسیدن به LEL < 1% و H2S < 1 ppm (در صورت ورود به فضای بسته: تهویه هوا تا O2 = 20.9%).",
+    "۹. انجام تست گاز نهایی توسط افسر ایمنی (Gas Tester)، تایید Zero-Energy و تحویل تجهیز به تیم تعمیرات."
+  ],
+  "deisolation_steps": [
+    "۱. اتمام تعمیرات، بستن منهول‌ها (MW) و بازرسی نهایی نظافت داخلی (Box-Up Inspection).",
+    "۲. بازکردن بلیندها (De-blinding) مطابق Blind List و جایگزینی گسکت‌های نو.",
+    "۳. پرجینگ با نیتروژن تا حذف کامل اکسیژن (O2 < 1%) و انجام تست نشتی (Leak Test) با N2/گاز فرایندی.",
+    "۴. حصول اطمینان از وضعیت CSO روی تمام PSVها و برداشتن قفل‌های LOTO از شیرهای مرزی و MCC.",
+    "۵. هم‌فشارسازی تدریجی (Pressurization) و برگرداندن تجهیز به سرویس تحت نظارت PCS."
+  ],
+  "highlighted_lines": [
+    "6\"-GM.102.00039-B01-P",
+    "6\"-GM.102.00006-B01-N"
+  ],
+  "highlighted_equipment": [
+    "EQ_102_T101"
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "engine": "offline_dexpi_graph_engine",
+  "target_tag": "101-D-101",
+  "change_classification": "Permanent",
+  "overall_risk_level": "HIGH",
+  "upstream_tags": [
+    "UNIT-100-FEED"
+  ],
+  "downstream_tags": [
+    "FA9-HP-FLARE",
+    "DR-CLOSED-DRAIN",
+    "101-F-101",
+    "101-C-101",
+    "101-D-102",
+    "101-D-103"
+  ],
+  "affected_lines": [
+    "24\"-G.101.10001-F23S-C",
+    "10\"-FA9.101.10001-B23S-N",
+    "2\"-HC.101.10001-F03S-N",
+    "24\"-G.101.10002-F23S-C"
+  ],
+  "executive_summary": "تحلیل MOC برای «Pressure Increase» روی تجهیز 101-D-101 (Feed Gas K.O. Drum) با سطح ریسک کلی HIGH. تعداد 3 حوزه تخصصی و 6 تجهیز پایین‌دست در گراف DEXPI تحت تأثیر شناسایی شدند.",
+  "impacted_areas": [
+    {
+      "discipline": "Relief / Flare",
+      "severity": "HIGH",
+      "finding": "حاشیه اطمینان بین فشار پیشنهادی (79.0 bara) و فشار طراحی/تنظیم PSV (82.0 barg) کمتر از ۱۰٪ است؛ ریسک بازشدن مکرر (Simmering/Chattering) روی PSV و افزایش بار فلر وجود دارد.",
+      "affected_tags": [
+        "101-D-101",
+        "101-PSV-0006"
+      ]
+    },
+    {
+      "discipline": "Process Topology Propagation (DEXPI Graph)",
+      "severity": "HIGH",
+      "finding": "بر اساس پیمایش گراف DEXPI، تغییر در 101-D-101 به صورت مستقیم بر 1 تجهیز بالادست (UNIT-100-FEED) و 6 تجهیز پایین‌دست (FA9-HP-FLARE, DR-CLOSED-DRAIN, 101-F-101, 101-C-101, 101-D-102) اثر می‌گذارد.",
+      "affected_tags": [
+        "UNIT-100-FEED",
+        "FA9-HP-FLARE",
+        "DR-CLOSED-DRAIN",
+        "101-F-101",
+        "101-C-101"
+      ]
+    },
+    {
+      "discipline": "SIS / ESD Interlocks & Control",
+      "severity": "HIGH",
+      "finding": "حلقه‌های ایمنی متصل به 101-D-101 نیاز به بازبینی Cause & Effect Matrix و Setpoint دارند: 101-PT-0012, 101-LT-0007, 101-ESDV-0005, 101-SDV-0007, 101-BDV-0011, 101-SDV-0010.",
+      "affected_tags": [
+        "101-PT-0012",
+        "101-LT-0007",
+        "101-ESDV-0005",
+        "101-SDV-0007",
+        "101-BDV-0011",
+        "101-SDV-0010"
+      ]
+    }
+  ],
+  "mandatory_actions_before_startup": [
+    "به‌روزرسانی نقشه‌های P&ID، مدل DEXPI و ماتریس Cause & Effect برای 101-D-101 و خطوط متصل",
+    "انجام بازبینی HAZOP / LOPA متمرکز بر نود تغییریافته و تایید کفایت PSVها",
+    "اجرای چک‌لیست ایمنی پیش از راه‌اندازی (PSSR) و آموزش اپراتورهای اتاق کنترل (PCS)",
+    "تایید انطباق متریال با استاندارد NACE MR0175 (سرویس ترش H2S)"
+  ],
+  "required_approvals": [
+    "Process Engineering Lead",
+    "Process Safety / HSE Manager",
+    "Instrumentation & SIS Lead",
+    "Operations Superintendent"
+  ]
+}
