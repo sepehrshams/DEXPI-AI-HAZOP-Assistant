@@ -79,9 +79,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 50;
     }
     .brand h1 { margin: 0; font-size: 1.12rem; color: #fff; display: flex; align-items: center; gap: 8px; }
     .brand p { margin: 2px 0 0; font-size: 0.76rem; color: var(--accent); }
@@ -240,7 +237,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       align-items: center;
     }
 
-    table { width: 100%; border-collapse: collapse; font-size: 12.2px; margin-top: 10px; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.2px; margin-top: 10px; min-width: 720px; }
     th, td { border: 1px solid var(--border); padding: 7px 9px; vertical-align: top; }
     html[dir="ltr"] th, html[dir="ltr"] td { text-align: left; }
     html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
@@ -263,6 +261,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       display: inline-block;
       margin: 2px;
       direction: ltr;
+      white-space: nowrap;
     }
     .card {
       background: var(--panel2);
@@ -443,8 +442,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <option value="Temperature / Thermal Limit Change">Temperature / Thermal Limit Change</option>
           <option value="Equipment / Control Setpoint Modification">Equipment / Control Setpoint Modification</option>
         </select>
-        <input id="mocP" type="number" step="0.5" placeholder="Proposed P (bara)" style="width:145px;" />
-        <input id="mocT" type="number" step="1" placeholder="Proposed T (°C)" style="width:140px;" />
+        <label><strong>P (bara):</strong></label>
+        <input id="mocP" type="number" step="0.5" placeholder="Proposed P" style="width:110px;" />
+        <label><strong>T (°C):</strong></label>
+        <input id="mocT" type="number" step="1" placeholder="Proposed T" style="width:105px;" />
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
         <textarea id="mocDesc" rows="2" style="flex:1; min-width:280px;" placeholder="Describe the proposed engineering change (e.g., Temporary bypass of Mercury Guard Reactor 104-R-102 during adsorbent changeout)..."></textarea>
@@ -1104,7 +1105,9 @@ async function analyzeDrawingCanvas(canvas, filename) {
     st.textContent = "Running Tesseract.js OCR in browser...";
     try {
       const res = await window.Tesseract.recognize(canvas, "eng");
-      ocrLines = (res.data.lines || []).map(l => ({ text: l.text, bbox: l.bbox }));
+      const wordItems = (res.data.words || []).map(w => ({ text: w.text, bbox: w.bbox }));
+      const lineItems = (res.data.lines || []).map(l => ({ text: l.text, bbox: null }));
+      ocrLines = [...wordItems, ...lineItems];
     } catch (e) { console.warn("OCR error:", e); }
   }
 
@@ -1384,7 +1387,7 @@ async function runHazop() {
 
   document.getElementById("hazopOutput").innerHTML = results.map(nr => `
     <div class="card"><strong>${nr.node}</strong><div style="font-size:12.5px; color:var(--muted);">${nr.node_summary}</div></div>
-    <table>
+    <div class="table-wrap"><table>
       <thead><tr><th>ID</th><th>Guideword</th><th>Deviation</th><th>Causes</th><th>Consequences</th><th>Existing Safeguards (from DEXPI)</th><th>Risk (S×L)</th><th>Recommendations</th></tr></thead>
       <tbody>
         ${nr.rows.map(r => `
@@ -1400,7 +1403,7 @@ async function runHazop() {
           </tr>
         `).join("")}
       </tbody>
-    </table><br/>
+    </table></div><br/>
   `).join("");
 }
 
@@ -1578,10 +1581,10 @@ function runIsolation() {
       <div style="font-size:12.5px; color:var(--accent); margin-top:4px;">Standard: <b>${reqDBB && reqBlind ? "Double Block & Bleed (DBB) + Positive Blinding (SP/BL)" : "Single Block + Positive Blinding & LOTO"}</b></div>
     </div>
     ${warnings.map(w => `<div class="warning-box">⚠️ ${w}</div>`).join("")}
-    <table>
+    <div class="table-wrap"><table>
       <thead><tr><th>LOTO Tag</th><th>Line Number</th><th>Direction / Service</th><th>Connected To</th><th>Boundary Valves</th><th>Isolation Method</th></tr></thead>
       <tbody>${bps.map(b => `<tr><td><span class="code-tag">${b.loto}</span></td><td><span class="code-tag">${b.line}</span></td><td>${b.dir}</td><td><span class="code-tag">${b.peer}</span></td><td>${b.valves.map(v=>`<span class="code-tag">${v}</span>`).join(" ")}</td><td>${b.method}</td></tr>`).join("")}</tbody>
-    </table>
+    </table></div>
     <div class="card" style="margin-top:10px;">
       <strong>Step-by-Step Isolation Sequence:</strong>
       <ul>${steps.map(s => `<li>${s}</li>`).join("")}</ul>
