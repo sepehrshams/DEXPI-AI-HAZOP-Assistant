@@ -3,434 +3,647 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DEXPI + Vision AI-Assisted PHA — P&amp;ID Recognition | HAZOP | MOC | Isolation</title>
+  <title>DEXPI·PHA — Process Safety Intelligence (P&amp;ID Vision · HAZOP · MOC · LOTO)</title>
   <style>
     :root {
-      --bg: #0b1220;
-      --panel: #111b2e;
-      --panel2: #17233b;
-      --border: #253657;
-      --text: #e6eefb;
-      --muted: #93a7c8;
-      --accent: #38bdf8;
-      --green: #22c55e;
-      --amber: #f59e0b;
-      --red: #ef4444;
-      --purple: #a78bfa;
+      --black: #0a0a0a;
+      --ink: #111827;
+      --muted: #52525b;
+      --white: #ffffff;
+      --surface: #f8fafc;
+      --surface2: #f1f5f9;
+      --line: #e2e8f0;
+      --line-strong: #cbd5e1;
+      --blue: #0052ff;
+      --blue-dark: #003cc7;
+      --blue-soft: #eff6ff;
+      --blue-mid: #dbeafe;
+      --blue-ink: #1e3a8a;
     }
+
     * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
     body {
-      margin: 0;
-      font-family: "Segoe UI", Tahoma, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-    }
-    header {
-      background: linear-gradient(135deg, #0f172a 0%, #172554 100%);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 22px;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Tahoma, sans-serif;
+      background: var(--white);
+      color: var(--ink);
+      line-height: 1.55;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+    }
+
+    /* Top Jet-Black Masthead */
+    .masthead {
+      background: var(--black);
+      color: var(--white);
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 16px;
+      border-bottom: 2px solid var(--blue);
+      flex-shrink: 0;
     }
-    .brand h1 { margin: 0; font-size: 18px; color: #fff; }
-    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--accent); }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    select, input, textarea, button {
-      background: var(--panel2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .logo-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      background: var(--blue);
+      color: var(--white);
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: -0.5px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; color: var(--white); }
+    .brand-sub { font-size: 11px; color: #a1a1aa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .mast-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mast-actions select, .mast-actions button, .mast-actions a {
+      height: 34px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-family: inherit;
+    }
+    .mast-select {
+      background: #18181b;
+      color: var(--white);
+      border: 1px solid #3f3f46;
+      padding: 0 10px;
+      max-width: 280px;
+    }
+    .mast-btn {
+      background: transparent;
+      color: var(--white);
+      border: 1px solid #3f3f46;
+      padding: 0 12px;
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: 0.15s;
+    }
+    .mast-btn:hover { background: #27272a; border-color: #71717a; }
+    .mast-btn.blue { background: var(--blue); border-color: var(--blue); color: var(--white); }
+    .mast-btn.blue:hover { background: var(--blue-dark); }
+
+    /* Two-Column App Shell */
+    .shell { display: flex; flex: 1; min-height: 0; }
+
+    /* Navigation Rail */
+    .sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-inline-end: 1px solid var(--line);
+      padding: 18px 14px 28px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .rail-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      padding: 0 6px;
+    }
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .nav-item {
+      width: 100%;
+      text-align: start;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 9px 11px;
+      cursor: pointer;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: 0.14s;
+      font-family: inherit;
+    }
+    .nav-item .step-num {
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      width: 24px;
+      height: 22px;
+      border-radius: 5px;
+      background: var(--white);
+      border: 1px solid var(--line-strong);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .nav-item:hover { background: var(--white); border-color: var(--line); }
+    .nav-item.active {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black);
+    }
+    .nav-item.active .step-num {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: var(--white);
+    }
+
+    .rail-box {
+      background: var(--white);
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      padding: 12px;
+    }
+    .rail-box h4 { margin: 0 0 4px; font-size: 12.5px; color: var(--black); }
+    .rail-box p { margin: 0 0 10px; font-size: 11.5px; color: var(--muted); }
+
+    .kpi-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .kpi-mini {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 8px 10px;
+    }
+    .kpi-mini .k-lbl { font-size: 10px; color: var(--muted); }
+    .kpi-mini .k-val { font-size: 18px; font-weight: 800; color: var(--black); font-family: Consolas, monospace; }
+    .kpi-mini .k-val.blue { color: var(--blue); }
+
+    /* Main Workspace Canvas */
+    .workspace {
+      flex: 1;
+      min-width: 0;
+      overflow-y: auto;
+      padding: 24px 28px 48px;
+      background: var(--white);
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1.5px solid var(--black);
+    }
+    .page-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 3px;
+    }
+    .page-header h2 { margin: 0; font-size: 21px; font-weight: 800; color: var(--black); letter-spacing: -0.02em; }
+    .page-header .sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+    .std-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .std-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 4px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--black);
+      font-family: Consolas, monospace;
+    }
+    .std-tag.blue { background: var(--blue-soft); border-color: #93c5fd; color: var(--blue-ink); }
+
+    /* Form Controls & Buttons */
+    select, input, textarea {
+      background: var(--white);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
       padding: 8px 11px;
       font-family: inherit;
       font-size: 13px;
     }
-    button {
-      cursor: pointer;
-      background: #1d4ed8;
-      border-color: #2563eb;
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(0, 82, 255, 0.12);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 12.5px;
       font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--black);
+      background: var(--white);
+      color: var(--black);
+      text-decoration: none;
+      transition: 0.14s;
+      font-family: inherit;
+    }
+    .btn:hover { background: var(--surface2); }
+    .btn.primary { background: var(--blue); border-color: var(--blue); color: var(--white); }
+    .btn.primary:hover { background: var(--blue-dark); }
+    .btn.dark { background: var(--black); border-color: var(--black); color: var(--white); }
+    .btn.dark:hover { background: #27272a; }
+    .btn.full { width: 100%; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .upload-zone {
+      border: 2px dashed var(--black);
+      border-radius: 10px;
+      padding: 24px;
+      background:
+        radial-gradient(#cbd5e1 1px, transparent 1px) 0 0 / 18px 18px,
+        var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
       transition: 0.15s;
     }
-    button:hover { filter: brightness(1.12); }
-    button.secondary { background: var(--panel2); border-color: var(--border); }
-    button.success { background: #15803d; border-color: #16a34a; }
-    button.warn { background: #b45309; border-color: #d97706; }
+    .upload-zone.dragover { border-color: var(--blue); background: var(--blue-soft); }
+    .upload-zone h3 { margin: 0 0 4px; font-size: 16px; color: var(--black); }
+    .upload-zone p { margin: 0; font-size: 13px; color: var(--muted); max-width: 680px; }
 
-    .container { max-width: 1460px; margin: 0 auto; padding: 16px 20px 44px; }
-    .upload-hero {
-      background: linear-gradient(135deg, rgba(30,58,138,0.35), rgba(15,23,42,0.9));
-      border: 2px dashed #38bdf8;
-      border-radius: 14px;
-      padding: 18px 22px;
-      margin-bottom: 16px;
+    .control-bar {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      transition: 0.2s;
-    }
-    .upload-hero.dragover { background: rgba(56,189,248,0.16); border-color: #22c55e; }
-    .upload-hero h2 { margin: 0 0 4px; font-size: 16px; color: #fff; }
-    .upload-hero p { margin: 0; font-size: 12.5px; color: var(--muted); }
-
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 10px;
-      margin-bottom: 14px;
-    }
-    .stat-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-    }
-    .stat-card .label { font-size: 11px; color: var(--muted); }
-    .stat-card .value { font-size: 20px; font-weight: 700; color: var(--accent); }
-
-    .graph-panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 16px;
-    }
-    .graph-header {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .legend-pills { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
-    .pill { display: inline-flex; align-items: center; gap: 5px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-
-    #graphWrap {
-      width: 100%;
-      overflow-x: auto;
-      background: #080e1a;
-      border: 1px solid #1e2d4a;
-      border-radius: 10px;
-      padding: 6px;
-    }
-    #eqInspector {
-      margin-top: 8px;
-      padding: 10px 12px;
-      background: var(--panel2);
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
       border-radius: 8px;
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      align-items: center;
+      margin-bottom: 16px;
     }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .tab-btn {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 10px 16px;
-      border-radius: 10px;
-    }
-    .tab-btn.active {
-      background: #1e3a8a;
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .tab-content {
-      display: none;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .tab-content.active { display: block; }
-
-    .controls-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
+    .card {
+      background: var(--white);
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      padding: 15px 17px;
       margin-bottom: 14px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
+    }
+    .card.tint { background: var(--surface); }
+    .card.blue-left { border-inline-start: 4px solid var(--blue); }
+    .card.black-left { border-inline-start: 4px solid var(--black); }
+
+    .callout-hazard {
+      background: var(--black);
+      color: var(--white);
+      border-inline-start: 4px solid var(--blue);
+      border-radius: 7px;
+      padding: 10px 13px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .callout-rec {
+      background: var(--blue-soft);
+      color: var(--blue-ink);
+      border: 1px solid #bfdbfe;
+      border-inline-start: 4px solid var(--blue);
+      border-radius: 7px;
+      padding: 10px 13px;
+      margin-bottom: 8px;
+      font-size: 13px;
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12.5px;
-      margin-top: 10px;
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line-strong); border-radius: 8px; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 720px; background: var(--white); }
+    th {
+      background: var(--black);
+      color: var(--white);
+      font-weight: 600;
+      padding: 9px 11px;
+      border-bottom: 2px solid var(--blue);
+      white-space: nowrap;
     }
-    th, td {
-      border: 1px solid var(--border);
-      padding: 8px 9px;
+    td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--line);
       vertical-align: top;
-      text-align: right;
+      color: var(--ink);
     }
     html[dir="ltr"] th, html[dir="ltr"] td { text-align: left; }
-    th { background: #162440; color: var(--accent); font-weight: 600; }
-    tr:nth-child(even) { background: rgba(255,255,255,0.015); }
+    html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
+    tbody tr:nth-child(even) { background: var(--surface); }
+    tbody tr:hover { background: var(--blue-soft); }
 
     .badge {
       display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
+      padding: 2px 9px;
+      border-radius: 4px;
       font-size: 11px;
       font-weight: 700;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      font-family: Consolas, monospace;
     }
-    .badge-LOW { background: rgba(34,197,94,0.18); color: #4ade80; border: 1px solid #22c55e; }
-    .badge-MEDIUM { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid #f59e0b; }
-    .badge-HIGH { background: rgba(249,115,22,0.2); color: #fb923c; border: 1px solid #f97316; }
-    .badge-CRITICAL { background: rgba(239,68,68,0.22); color: #f87171; border: 1px solid #ef4444; }
+    .badge-CRITICAL { background: var(--black); color: var(--white); border: 1px solid var(--black); }
+    .badge-HIGH { background: var(--blue); color: var(--white); border: 1px solid var(--blue); }
+    .badge-MEDIUM { background: var(--blue-mid); color: var(--blue-ink); border: 1px solid #93c5fd; }
+    .badge-LOW { background: var(--white); color: var(--muted); border: 1px solid var(--line-strong); }
+
     .code-tag {
       font-family: Consolas, monospace;
-      background: #0d1629;
-      border: 1px solid #26395c;
-      color: #7dd3fc;
+      background: var(--surface2);
+      border: 1px solid var(--line-strong);
+      color: var(--black);
       padding: 1px 6px;
-      border-radius: 5px;
-      font-size: 11.5px;
+      border-radius: 4px;
+      font-size: 11.2px;
       display: inline-block;
       margin: 2px;
       direction: ltr;
+      white-space: nowrap;
     }
-    .card {
-      background: var(--panel2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 15px;
-      margin-bottom: 10px;
-    }
-    .warning-box {
-      background: rgba(239,68,68,0.12);
-      border: 1px solid #ef4444;
+    .code-tag.blue { background: var(--blue-soft); border-color: #93c5fd; color: var(--blue-ink); }
+
+    .blueprint-sheet {
+      border: 1.5px solid var(--black);
       border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      color: #fecaca;
-      font-size: 13px;
+      overflow-x: auto;
+      background:
+        linear-gradient(to right, #f1f5f9 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(to bottom, #f1f5f9 1px, transparent 1px) 0 0 / 24px 24px,
+        var(--white);
+      padding: 8px;
     }
-    .rec-box {
-      background: rgba(34,197,94,0.10);
-      border: 1px solid #22c55e;
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      color: #dcfce7;
-      font-size: 13px;
+    .inspector-bar {
+      margin-top: 10px;
+      padding: 11px 14px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-inline-start: 4px solid var(--blue);
+      border-radius: 7px;
+      font-size: 12.5px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
     }
-    .annotated-img {
-      width: 100%;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #fff;
-      cursor: zoom-in;
-    }
+    .legend-bar { display: flex; flex-wrap: wrap; gap: 14px; font-size: 11.5px; color: var(--muted); margin-bottom: 10px; }
+    .lg-item { display: inline-flex; align-items: center; gap: 6px; }
+    .lg-swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .annotated-img { width: 100%; border: 1.5px solid var(--black); border-radius: 8px; background: var(--white); cursor: zoom-in; }
     pre {
-      background: #070d19;
-      border: 1px solid var(--border);
+      background: #0a0a0a;
+      color: #dbeafe;
       border-radius: 8px;
-      padding: 12px;
-      max-height: 460px;
+      padding: 14px;
+      max-height: 480px;
       overflow: auto;
-      font-size: 12px;
+      font-size: 11.5px;
       direction: ltr;
       text-align: left;
-      color: #bae6fd;
+      margin: 0;
     }
-    .llm-drawer {
-      background: #0f1a30;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 16px;
-      margin-bottom: 14px;
-      display: none;
-    }
-    .llm-drawer.open { display: block; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
     ul { margin: 4px 0; padding-inline-start: 18px; }
+
+    .llm-panel {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      flex-direction: column;
+      gap: 7px;
+    }
+    .llm-panel.open { display: flex; }
+
+    @media (max-width: 960px) {
+      .shell { flex-direction: column; }
+      .sidebar { width: 100%; border-inline-end: none; border-bottom: 1px solid var(--line); }
+      .workspace { padding: 16px; }
+    }
+    @media print {
+      .masthead, .sidebar, .control-bar, .upload-zone { display: none !important; }
+      .workspace { padding: 0; overflow: visible; }
+      .view { display: block !important; }
+    }
   </style>
 </head>
 <body>
-  <header>
+  <header class="masthead">
     <div class="brand">
-      <h1>DEXPI + Vision AI-Assisted Process Safety Platform (PHA)</h1>
-      <p>تشخیص خودکار نمادهای P&amp;ID از عکس/PDF + شرح فرایند، خطرات و پیشنهادها + DEXPI + HAZOP / MOC / Isolation Plan</p>
+      <div class="logo-mark">DX</div>
+      <div>
+        <div class="brand-title">DEXPI·PHA — پلتفرم هوشمند ایمنی فرایند (Local Server)</div>
+        <div class="brand-sub">OpenCV + WinRT OCR · DEXPI 1.3 / Proteus XML 4.1 · IEC 61882 HAZOP · MOC · LOTO</div>
+      </div>
     </div>
-    <div class="toolbar">
-      <select id="modelSelect" title="Select DEXPI Unit"></select>
-      <label style="cursor:pointer; background:#17233b; border:1px solid #253657; border-radius:8px; padding:7px 11px; font-size:13px;">
-        آپلود DEXPI XML
-        <input id="xmlUpload" type="file" accept=".xml" style="display:none" />
-      </label>
-      <select id="langSelect">
-        <option value="fa">فارسی + تگ‌های انگلیسی</option>
+    <div class="mast-actions">
+      <select id="modelSelect" class="mast-select" title="انتخاب واحد DEXPI"></select>
+      <select id="langSelect" class="mast-select" style="width:140px;">
+        <option value="fa">فارسی</option>
         <option value="en">English</option>
       </select>
-      <button class="secondary" onclick="toggleLLMDrawer()">تنظیمات Vision/LLM</button>
+      <button class="mast-btn" onclick="window.print()">چاپ / PDF</button>
+      <a class="mast-btn blue" href="https://github.com/sepehrshams/DEXPI-AI-HAZOP-Assistant" target="_blank" rel="noopener">GitHub ↗</a>
     </div>
   </header>
 
-  <div class="container">
-    <!-- Optional Live LLM / Vision LLM Config Drawer -->
-    <div id="llmDrawer" class="llm-drawer">
-      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-        <strong>موتور هوش مصنوعی (Vision &amp; LLM):</strong>
-        <select id="llmMode">
-          <option value="offline">آفلاین — بینایی ماشین OpenCV + OCR + Legend 6340S + گراف DEXPI (بدون API Key)</option>
-          <option value="live">آنلاین — Live Multimodal Vision LLM (GPT-4o / Gemini / Ollama Qwen-VL / LLaVA)</option>
-        </select>
-        <input id="llmBaseUrl" type="text" placeholder="Base URL (مثلاً http://localhost:11434/v1 برای Ollama)" style="min-width:270px;" />
-        <input id="llmModel" type="text" value="gpt-4o-mini" placeholder="Model (gpt-4o / qwen2.5vl)" style="width:170px;" />
-        <input id="llmApiKey" type="password" placeholder="API Key (در حالت آنلاین)" style="width:200px;" />
-      </div>
-    </div>
-
-    <!-- HERO: Upload P&ID Image or PDF -->
-    <div id="dropZone" class="upload-hero">
+  <div class="shell">
+    <aside class="sidebar">
       <div>
-        <h2>آپلود عکس نقشه (PNG / JPG) یا فایل PDF نقشه P&amp;ID / PFD</h2>
-        <p>فایل نقشه را اینجا بکشید و رها کنید یا انتخاب نمایید تا تمام نمادهای تجهیزات و ایمنی (`ESDV/SDV/BDV/PSV/KV/PT/LT/ESD1...`) تشخیص داده شوند، فرایند و خطرات و پیشنهادها شرح داده شوند و مدل DEXPI به صورت خودکار ساخته شود.</p>
+        <div class="rail-label">ماژول‌های ایمنی فرایند</div>
+        <nav class="nav-list">
+          <button id="nav-vision" class="nav-item active" onclick="openTab('vision')">
+            <span class="step-num">01</span><span>تحلیل عکس و نماد P&amp;ID</span>
+          </button>
+          <button id="nav-hazop" class="nav-item" onclick="openTab('hazop')">
+            <span class="step-num">02</span><span>تحلیل HAZOP (IEC 61882)</span>
+          </button>
+          <button id="nav-moc" class="nav-item" onclick="openTab('moc')">
+            <span class="step-num">03</span><span>تحلیل تغییرات (MOC)</span>
+          </button>
+          <button id="nav-isolation" class="nav-item" onclick="openTab('isolation')">
+            <span class="step-num">04</span><span>طرح ایزولاسیون (LOTO)</span>
+          </button>
+          <button id="nav-graph" class="nav-item" onclick="openTab('graph')">
+            <span class="step-num">05</span><span>گراف توپولوژی DEXPI</span>
+          </button>
+          <button id="nav-xml" class="nav-item" onclick="openTab('xml')">
+            <span class="step-num">06</span><span>Proteus XML و ابزاردقیق</span>
+          </button>
+        </nav>
       </div>
-      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-        <label style="cursor:pointer; background:#0284c7; border:1px solid #38bdf8; color:#fff; border-radius:10px; padding:10px 18px; font-weight:700; font-size:13.5px;">
-          انتخاب عکس یا PDF نقشه
-          <input id="drawingUpload" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff,.pdf" style="display:none" />
+
+      <div>
+        <div class="rail-label">خلاصه مدل فعال</div>
+        <div class="kpi-mini-grid" id="statsRow"></div>
+      </div>
+
+      <div class="rail-box">
+        <h4>بارگذاری مستقیم DEXPI XML</h4>
+        <p>فایل استاندارد Proteus XML 4.1 خود را روی سرور بارگذاری کنید.</p>
+        <label class="btn full" style="cursor:pointer;">
+          انتخاب فایل .xml
+          <input id="xmlUpload" type="file" accept=".xml" style="display:none" />
         </label>
-        <span id="uploadStatus" style="font-size:12.5px; color:#7dd3fc;"></span>
       </div>
-    </div>
 
-    <!-- Stats -->
-    <div class="stats-row" id="statsRow"></div>
-
-    <!-- Workflow Tabs -->
-    <div class="tabs">
-      <button id="tabBtn-vision" class="tab-btn active" onclick="openTab('vision', this)">۰. تشخیص نمادها و تحلیل عکس نقشه (Vision + Legend)</button>
-      <button id="tabBtn-hazop" class="tab-btn" onclick="openTab('hazop', this)">۱. تحلیل HAZOP (IEC 61882)</button>
-      <button id="tabBtn-moc" class="tab-btn" onclick="openTab('moc', this)">۲. تحلیل تغییرات (MOC)</button>
-      <button id="tabBtn-isolation" class="tab-btn" onclick="openTab('isolation', this)">۳. طرح ایزولاسیون تعمیرات (LOTO &amp; Blinding)</button>
-      <button id="tabBtn-xml" class="tab-btn" onclick="openTab('xml', this)">۴. فایل DEXPI Proteus XML و ابزاردقیق</button>
-    </div>
-
-    <!-- TAB 0: VISION DRAWING ANALYZER -->
-    <div id="tab-vision" class="tab-content active">
-      <div id="visionOutput">
-        <div class="card">
-          <strong>آماده دریافت عکس یا PDF نقشه P&amp;ID / PFD!</strong>
-          <p style="margin:6px 0 0; color:var(--muted); font-size:13px;">
-            روی دکمه <b>«انتخاب عکس یا PDF نقشه»</b> در بالا کلیک کنید (مثلاً یکی از فایل‌های PDF واحد ۱۰۱، ۱۰۲، ۱۰۴ یا ۱۰۵ یا هر عکس P&amp;ID دیگر را آپلود کنید). سامانه به صورت خودکار:
-          </p>
-          <ul style="font-size:13px; color:var(--muted);">
-            <li>تصویر نقشه را با کادرهای رنگی دور تجهیزات (`EQ` آبی)، شیرهای ایمنی (`SAFE` قرمز)، اینترلاک‌ها (`SIS` بنفش) و ابزاردقیق (`INST` فیروزه‌ای) نمایش می‌دهد.</li>
-            <li>توضیح می‌دهد <b>چه فرایندی در این نقشه اتفاق می‌افتد</b>، <b>خطرات ایمنی فرایندی چیست</b> و <b>چه پیشنهادهایی</b> وجود دارد.</li>
-            <li>فایل <b>DEXPI Proteus XML</b> آن را می‌سازد و در تب‌های <b>HAZOP، MOC و Isolation Plan</b> بارگذاری می‌کند!</li>
-          </ul>
+      <div class="rail-box">
+        <h4>تنظیمات موتور Vision / LLM</h4>
+        <p>پیش‌فرض: آفلاین (OpenCV + OCR + Legend 6340S). اختیاری: اتصال به Vision LLM.</p>
+        <button class="btn full" onclick="toggleLLMDrawer()">باز/بسته کردن تنظیمات LLM</button>
+        <div id="llmDrawer" class="llm-panel">
+          <select id="llmMode">
+            <option value="offline">آفلاین (OpenCV + OCR + Legend 6340S)</option>
+            <option value="live">آنلاین (Live Multimodal Vision LLM)</option>
+          </select>
+          <input id="llmBaseUrl" type="text" placeholder="Base URL (مثلاً Ollama)" />
+          <input id="llmModel" type="text" value="gpt-4o-mini" placeholder="Model (gpt-4o / qwen2.5vl)" />
+          <input id="llmApiKey" type="password" placeholder="API Key" />
         </div>
       </div>
-    </div>
+    </aside>
 
-    <!-- TAB 1: HAZOP -->
-    <div id="tab-hazop" class="tab-content">
-      <div class="controls-bar">
-        <label>نود HAZOP:</label>
-        <select id="hazopNodeSelect"></select>
-        <button onclick="runHazop()">اجرای AI-Assisted HAZOP</button>
-        <button class="success" onclick="downloadHazopCsv()">دانلود خروجی Excel (CSV)</button>
-        <span id="hazopStatus" style="font-size:12px; color:var(--muted);"></span>
-      </div>
-      <div id="hazopOutput"></div>
-    </div>
-
-    <!-- TAB 2: MOC -->
-    <div id="tab-moc" class="tab-content">
-      <div class="controls-bar">
-        <label>تجهیز هدف:</label>
-        <select id="mocEqSelect"></select>
-        <label>نوع تغییر:</label>
-        <select id="mocType">
-          <option value="Pressure / Operating Envelope Increase">افزایش فشار / تغییر شرایط کاری</option>
-          <option value="Temporary Bypass / Safeguard Override">بای‌پس موقت تجهیز یا لایه حفاظتی</option>
-          <option value="Temperature / Thermal Limit Change">تغییر دما (گرمایش / کرایوژنیک)</option>
-          <option value="Equipment / Control Setpoint Modification">اصلاح تجهیز یا تغییر Setpoint کنترلی</option>
-        </select>
-        <input id="mocP" type="number" step="0.5" placeholder="فشار پیشنهادی (bara)" style="width:165px;" />
-        <input id="mocT" type="number" step="1" placeholder="دمای پیشنهادی (°C)" style="width:155px;" />
-      </div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
-        <textarea id="mocDesc" rows="2" style="flex:1; min-width:300px;" placeholder="شرح تغییر مهندسی را بنویسید..."></textarea>
-        <button onclick="runMoc()">تحلیل اثرات MOC روی گراف DEXPI</button>
-        <button class="secondary" onclick="fillPresetMoc()">سناریوی نمونه این واحد</button>
-      </div>
-      <div id="mocOutput"></div>
-    </div>
-
-    <!-- TAB 3: ISOLATION -->
-    <div id="tab-isolation" class="tab-content">
-      <div class="controls-bar">
-        <label>تجهیز هدف برای تعمیرات:</label>
-        <select id="isoEqSelect"></select>
-        <label>دامنه کار:</label>
-        <select id="isoScope">
-          <option value="Internal Inspection / Confined Space Vessel Entry">بازرسی داخلی / ورود به فضای بسته (Vessel Entry)</option>
-          <option value="Hot Work / Welding on Nozzle or Shell">کار گرم / جوشکاری (Hot Work)</option>
-          <option value="Mechanical Seal / Pump Overhaul">تعویض سیل مکانیکی / تعمیرات پمپ یا کمپرسور</option>
-          <option value="Catalyst / Molecular Sieve Replacement">تخلیه و شارژ کاتالیست / غربال مولکولی</option>
-        </select>
-        <button class="warn" onclick="runIsolation()">تولید طرح ایزولاسیون (LOTO + Blind List)</button>
-      </div>
-      <div id="isoOutput"></div>
-    </div>
-
-    <!-- TAB 4: XML & INSTRUMENTS -->
-    <div id="tab-xml" class="tab-content">
-      <div class="grid-2">
+    <main class="workspace">
+      <div class="page-header">
         <div>
-          <h3 style="margin-top:0;">فایل استاندارد DEXPI 1.3 / Proteus XML 4.1</h3>
-          <pre id="xmlViewer"></pre>
+          <div class="page-kicker" id="unitKicker">DEXPI 1.3 · BACKEND ENGINE</div>
+          <h2 id="unitTitle">در حال بارگذاری مدل DEXPI...</h2>
+          <div class="sub" id="unitDesc"></div>
         </div>
-        <div>
-          <h3 style="margin-top:0;">حلقه‌های ابزاردقیق و اینترلاک‌های ایمنی استخراج‌شده از DEXPI</h3>
-          <div id="instTableWrap"></div>
+        <div class="std-tags">
+          <span class="std-tag blue">DEXPI 1.3</span>
+          <span class="std-tag">IEC 61882</span>
+          <span class="std-tag">ISA-5.1</span>
+          <span class="std-tag">ISO 10628</span>
         </div>
       </div>
-    </div>
 
-    <!-- Interactive DEXPI Knowledge Graph -->
-    <div class="graph-panel" style="margin-top:16px;">
-      <div class="graph-header">
-        <div>
-          <strong id="unitTitle" style="font-size:15px;">گراف دانش فرایندی DEXPI</strong>
-          <div id="unitDesc" style="font-size:12px; color:var(--muted);"></div>
+      <!-- 01 VISION -->
+      <section id="tab-vision" class="view active">
+        <div id="dropZone" class="upload-zone">
+          <div>
+            <h3>آپلود عکس نقشه (PNG / JPG) یا فایل PDF نقشه P&amp;ID / PFD</h3>
+            <p>فایل نقشه را اینجا بکشید و رها کنید یا انتخاب نمایید تا تمام نمادهای تجهیزات و ایمنی (ESDV/SDV/BDV/PSV/KV/PT/LT/ESD1...) تشخیص داده شوند، فرایند و خطرات شرح داده شوند و مدل DEXPI به صورت خودکار ساخته شود.</p>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <label class="btn primary" style="cursor:pointer;">
+              انتخاب عکس یا PDF نقشه
+              <input id="drawingUpload" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff,.pdf" style="display:none" />
+            </label>
+            <span id="uploadStatus" style="font-size:12.5px; color:var(--blue); font-weight:600;"></span>
+          </div>
         </div>
-        <div class="legend-pills">
-          <span class="pill"><span class="dot" style="background:#38bdf8"></span>تجهیز عادی</span>
-          <span class="pill"><span class="dot" style="background:#f59e0b"></span>سرویس ترش / سمی (H2S)</span>
-          <span class="pill"><span class="dot" style="background:#22d3ee"></span>کرایوژنیک (&lt;0°C)</span>
-          <span class="pill"><span class="dot" style="background:#ef4444"></span>فلر / درین ایمنی</span>
-          <span class="pill"><span class="dot" style="background:#22c55e"></span>هایلایت ایزولاسیون / MOC</span>
+
+        <div id="visionOutput">
+          <div class="card blue-left">
+            <strong>آماده دریافت عکس یا PDF نقشه P&amp;ID / PFD</strong>
+            <p style="margin:6px 0 0; color:var(--muted); font-size:13px;">
+              روی دکمه <b>«انتخاب عکس یا PDF نقشه»</b> کلیک کنید تا سامانه به صورت خودکار نمادهای ایمنی، جریان فرایند، خطرات، پیشنهادها و فایل DEXPI Proteus XML را تولید کند.
+            </p>
+          </div>
         </div>
-      </div>
-      <div id="graphWrap">
-        <svg id="pidSvg" width="1360" height="360"></svg>
-      </div>
-      <div id="eqInspector">روی هر تجهیز در گراف DEXPI کلیک کنید تا مشخصات طراحی، فشار/دما، خطوط متصل و اینترلاک‌ها نمایش داده شود.</div>
-    </div>
+      </section>
+
+      <!-- 02 HAZOP -->
+      <section id="tab-hazop" class="view">
+        <div class="control-bar">
+          <label><b>نود HAZOP:</b></label>
+          <select id="hazopNodeSelect"></select>
+          <button class="btn primary" onclick="runHazop()">اجرای HAZOP</button>
+          <button class="btn dark" onclick="downloadHazopCsv()">دانلود Excel (CSV)</button>
+          <span id="hazopStatus" style="font-size:12px; color:var(--muted);"></span>
+        </div>
+        <div id="hazopOutput"></div>
+      </section>
+
+      <!-- 03 MOC -->
+      <section id="tab-moc" class="view">
+        <div class="control-bar">
+          <label><b>تجهیز هدف:</b></label>
+          <select id="mocEqSelect"></select>
+          <label><b>نوع تغییر:</b></label>
+          <select id="mocType">
+            <option value="Pressure / Operating Envelope Increase">افزایش فشار / تغییر شرایط کاری</option>
+            <option value="Temporary Bypass / Safeguard Override">بای‌پس موقت تجهیز یا لایه حفاظتی</option>
+            <option value="Temperature / Thermal Limit Change">تغییر دما (گرمایش / کرایوژنیک)</option>
+            <option value="Equipment / Control Setpoint Modification">اصلاح تجهیز یا تغییر Setpoint کنترلی</option>
+          </select>
+          <label><b>P (bara):</b></label>
+          <input id="mocP" type="number" step="0.5" placeholder="bara" style="width:105px;" />
+          <label><b>T (°C):</b></label>
+          <input id="mocT" type="number" step="1" placeholder="°C" style="width:95px;" />
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+          <textarea id="mocDesc" rows="2" style="flex:1; min-width:280px;" placeholder="شرح تغییر مهندسی را بنویسید..."></textarea>
+          <button class="btn primary" onclick="runMoc()">تحلیل اثرات MOC</button>
+          <button class="btn" onclick="fillPresetMoc()">سناریوی نمونه</button>
+        </div>
+        <div id="mocOutput"></div>
+      </section>
+
+      <!-- 04 ISOLATION -->
+      <section id="tab-isolation" class="view">
+        <div class="control-bar">
+          <label><b>تجهیز هدف برای تعمیرات:</b></label>
+          <select id="isoEqSelect"></select>
+          <label><b>دامنه کار:</b></label>
+          <select id="isoScope">
+            <option value="Internal Inspection / Confined Space Vessel Entry">بازرسی داخلی / ورود به فضای بسته (Vessel Entry)</option>
+            <option value="Hot Work / Welding on Nozzle or Shell">کار گرم / جوشکاری (Hot Work)</option>
+            <option value="Mechanical Seal / Pump Overhaul">تعویض سیل مکانیکی / تعمیرات پمپ یا کمپرسور</option>
+            <option value="Catalyst / Molecular Sieve Replacement">تخلیه و شارژ کاتالیست / غربال مولکولی</option>
+          </select>
+          <button class="btn primary" onclick="runIsolation()">تولید طرح ایزولاسیون (LOTO + Blind List)</button>
+        </div>
+        <div id="isoOutput"></div>
+      </section>
+
+      <!-- 05 GRAPH -->
+      <section id="tab-graph" class="view">
+        <div class="legend-bar">
+          <span class="lg-item"><span class="lg-swatch" style="background:#ffffff; border:2px solid #0a0a0a;"></span>تجهیز فرایندی</span>
+          <span class="lg-item"><span class="lg-swatch" style="background:#0a0a0a;"></span>سرویس ترش / سمی (H2S)</span>
+          <span class="lg-item"><span class="lg-swatch" style="background:#eff6ff; border:2px solid #0052ff;"></span>کرایوژنیک / انتخاب‌شده</span>
+          <span class="lg-item"><span class="lg-swatch" style="background:#ffffff; border:2px dashed #0052ff;"></span>فلر / تخلیه ایمنی</span>
+          <span class="lg-item"><span class="lg-swatch" style="background:#0052ff;"></span>هایلایت MOC / ایزولاسیون</span>
+        </div>
+        <div class="blueprint-sheet">
+          <svg id="pidSvg" width="1360" height="360"></svg>
+        </div>
+        <div id="eqInspector" class="inspector-bar">روی هر تجهیز در گراف DEXPI کلیک کنید تا مشخصات طراحی، فشار/دما و خطوط متصل نمایش داده شود.</div>
+      </section>
+
+      <!-- 06 XML -->
+      <section id="tab-xml" class="view">
+        <div class="grid-2">
+          <div>
+            <h3 style="margin-top:0;">فایل استاندارد DEXPI 1.3 / Proteus XML 4.1</h3>
+            <pre id="xmlViewer"></pre>
+          </div>
+          <div>
+            <h3 style="margin-top:0;">حلقه‌های ابزاردقیق و اینترلاک‌های ایمنی</h3>
+            <div id="instTableWrap"></div>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
 
 <script>
@@ -455,16 +668,18 @@ function getLLMSettings() {
 
 document.getElementById("langSelect").addEventListener("change", (e) => {
   document.documentElement.dir = e.target.value === "fa" ? "rtl" : "ltr";
+  document.documentElement.lang = e.target.value;
 });
 
-function openTab(name, btn) {
-  document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
-  document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
-  document.getElementById("tab-" + name).classList.add("active");
-  if (btn) btn.classList.add("active");
+function openTab(name) {
+  document.querySelectorAll(".view").forEach(el => el.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+  const v = document.getElementById("tab-" + name);
+  const b = document.getElementById("nav-" + name);
+  if (v) v.classList.add("active");
+  if (b) b.classList.add("active");
 }
 
-// Drag & Drop support for P&ID Image/PDF upload
 const dropZone = document.getElementById("dropZone");
 dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("dragover"); });
 dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
@@ -484,8 +699,8 @@ document.getElementById("drawingUpload").addEventListener("change", (e) => {
 async function analyzeUploadedDrawing(file) {
   const st = document.getElementById("uploadStatus");
   st.textContent = `در حال تحلیل تصویری، تشخیص نمادها و تبدیل «${file.name}» به DEXPI...`;
-  openTab("vision", document.getElementById("tabBtn-vision"));
-  document.getElementById("visionOutput").innerHTML = `<div class="card">در حال اجرای OpenCV + OCR + پایگاه دانش Legend 6340S روی <b>${file.name}</b>... لطفاً چند ثانیه صبر کنید.</div>`;
+  openTab("vision");
+  document.getElementById("visionOutput").innerHTML = `<div class="card tint">در حال اجرای OpenCV + OCR + پایگاه دانش Legend 6340S روی <b>${file.name}</b>...</div>`;
 
   const llm = getLLMSettings();
   const fd = new FormData();
@@ -500,13 +715,12 @@ async function analyzeUploadedDrawing(file) {
   if (!res.ok) {
     const err = await res.text();
     st.textContent = "خطا در تحلیل نقشه!";
-    document.getElementById("visionOutput").innerHTML = `<div class="warning-box">خطا در تحلیل نقشه: ${err}</div>`;
+    document.getElementById("visionOutput").innerHTML = `<div class="callout-hazard">خطا در تحلیل نقشه: ${err}</div>`;
     return;
   }
   const d = await res.json();
   st.textContent = `تحلیل کامل شد (${d.cv_stats.recognized_symbols_total} نماد تشخیص داده شد | DEXPI آماده است)`;
 
-  // Add auto-generated DEXPI model to dropdown and load it into Graph + HAZOP + MOC + Isolation!
   const sel = document.getElementById("modelSelect");
   let opt = Array.from(sel.options).find(o => o.value === d.model_id);
   if (!opt) {
@@ -520,7 +734,7 @@ async function analyzeUploadedDrawing(file) {
 
   const symRows = (d.recognized_symbols || []).map(s => `
     <tr>
-      <td><span class="code-tag">${s.tag}</span></td>
+      <td><span class="code-tag blue">${s.tag}</span></td>
       <td><b>${s.category}</b></td>
       <td>${s.meaning_fa || s.meaning_en}</td>
       <td>${s.safety_role || ""}</td>
@@ -529,38 +743,38 @@ async function analyzeUploadedDrawing(file) {
   `).join("");
 
   document.getElementById("visionOutput").innerHTML = `
-    <div class="card">
+    <div class="card blue-left">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <div>
-          <strong style="font-size:16px; color:#fff;">${d.process_title}</strong>
-          <div style="font-size:12px; color:var(--accent); margin-top:2px;">
+          <strong style="font-size:16px; color:var(--black);">${d.process_title}</strong>
+          <div style="font-size:12px; color:var(--blue); margin-top:2px;">
             فایل: ${d.filename} (${d.image_dimensions.width}×${d.image_dimensions.height}) | موتور: ${d.engine} |
             نمادهای شناخته‌شده: <b>${d.cv_stats.recognized_symbols_total}</b> | حباب‌های ابزاردقیق (CV): <b>${d.cv_stats.cv_instrument_bubbles}</b> | خطوط: <b>${d.cv_stats.detected_lines}</b>
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button onclick="openTab('hazop', document.getElementById('tabBtn-hazop'))">مشاهده HAZOP این نقشه</button>
-          <button class="secondary" onclick="openTab('moc', document.getElementById('tabBtn-moc'))">تحلیل MOC</button>
-          <button class="warn" onclick="openTab('isolation', document.getElementById('tabBtn-isolation'))">طرح ایزولاسیون LOTO</button>
+          <button class="btn primary" onclick="openTab('hazop')">HAZOP این نقشه</button>
+          <button class="btn" onclick="openTab('moc')">تحلیل MOC</button>
+          <button class="btn dark" onclick="openTab('isolation')">طرح ایزولاسیون LOTO</button>
         </div>
       </div>
-      <h4 style="margin:12px 0 4px; color:var(--accent);">چه فرایندی در این نقشه اتفاق می‌افتد؟</h4>
+      <h4 style="margin:12px 0 4px; color:var(--blue);">چه فرایندی در این نقشه اتفاق می‌افتد؟</h4>
       <p style="margin:0; font-size:13.5px;">${d.what_is_happening}</p>
     </div>
 
     <div class="grid-2">
       <div>
-        <h4 style="margin:6px 0; color:#f87171;">خطرات فرایندی و ایمنی شناسایی‌شده (Hazards)</h4>
-        ${(d.hazards || []).map(h => `<div class="warning-box">⚠ ${h}</div>`).join("")}
+        <h4 style="margin:6px 0; color:var(--black);">خطرات فرایندی و ایمنی شناسایی‌شده (Hazards)</h4>
+        ${(d.hazards || []).map(h => `<div class="callout-hazard">▲ ${h}</div>`).join("")}
       </div>
       <div>
-        <h4 style="margin:6px 0; color:#4ade80;">پیشنهادهای ایمنی و مهندسی (Recommendations)</h4>
-        ${(d.recommendations || []).map(r => `<div class="rec-box">✓ ${r}</div>`).join("")}
+        <h4 style="margin:6px 0; color:var(--blue);">پیشنهادهای ایمنی و مهندسی (Recommendations)</h4>
+        ${(d.recommendations || []).map(r => `<div class="callout-rec">✓ ${r}</div>`).join("")}
       </div>
     </div>
 
     <div class="card" style="margin-top:10px;">
-      <strong>تصویر تحلیل‌شده نقشه (Annotated P&amp;ID — آبی: تجهیز EQ | قرمز: شیر ایمنی SAFE | بنفش: اینترلاک SIS | فیروزه‌ای: ابزاردقیق INST)</strong>
+      <strong>تصویر تحلیل‌شده نقشه (Annotated P&amp;ID)</strong>
       <div style="margin-top:8px;">
         <img class="annotated-img" src="${d.annotated_image}" alt="Annotated P&ID" onclick="window.open(this.src)" />
       </div>
@@ -569,10 +783,12 @@ async function analyzeUploadedDrawing(file) {
     <div class="card">
       <strong>نمادهای تجهیزات و ایمنی تشخیص‌داده‌شده روی نقشه (${(d.recognized_symbols || []).length} مورد):</strong>
       ${d.detected_lines && d.detected_lines.length ? `<div style="margin:6px 0;">شماره خطوط خوانده‌شده: ${d.detected_lines.map(l => `<span class="code-tag">${l}</span>`).join(" ")}</div>` : ""}
-      <table>
-        <thead><tr><th>تگ / نماد</th><th>دسته</th><th>معنی طبق Legend</th><th>نقش ایمنی / فرایندی</th><th>منبع تشخیص</th></tr></thead>
-        <tbody>${symRows || '<tr><td colspan="5">نماد متنی خوانده نشد (در حالت Live Vision LLM با GPT-4o یا Ollama Qwen-VL دقت بسیار بالاتر است).</td></tr>'}</tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>تگ / نماد</th><th>دسته</th><th>معنی طبق Legend</th><th>نقش ایمنی / فرایندی</th><th>منبع تشخیص</th></tr></thead>
+          <tbody>${symRows || '<tr><td colspan="5">نماد متنی خوانده نشد.</td></tr>'}</tbody>
+        </table>
+      </div>
     </div>
   `;
 }
@@ -622,6 +838,7 @@ async function loadModel(modelId, switchToHazop) {
   CURRENT_GRAPH = await gRes.json();
   const xmlText = await xRes.text();
 
+  document.getElementById("unitKicker").textContent = `DEXPI 1.3 · UNIT ${CURRENT_GRAPH.metadata.UnitNumber || "CUSTOM"}`;
   document.getElementById("unitTitle").textContent =
     `Unit ${CURRENT_GRAPH.metadata.UnitNumber || ""} — ${CURRENT_GRAPH.metadata.UnitName || modelId}`;
   document.getElementById("unitDesc").textContent = CURRENT_GRAPH.metadata.UnitDescription || "";
@@ -629,11 +846,10 @@ async function loadModel(modelId, switchToHazop) {
 
   const st = CURRENT_GRAPH.stats;
   document.getElementById("statsRow").innerHTML = `
-    <div class="stat-card"><div class="label">تجهیزات DEXPI (Equipment)</div><div class="value">${st.equipment}</div></div>
-    <div class="stat-card"><div class="label">شبکه خطوط لوله (Piping Systems)</div><div class="value">${st.piping_systems}</div></div>
-    <div class="stat-card"><div class="label">شیرها و PSV/ESDV/SDV/BDV</div><div class="value">${st.inline_components}</div></div>
-    <div class="stat-card"><div class="label">حلقه‌های ابزاردقیق و SIS</div><div class="value">${st.instrumentation_loops}</div></div>
-    <div class="stat-card"><div class="label">تعداد نودهای HAZOP</div><div class="value">${CURRENT_GRAPH.hazop_nodes.length}</div></div>
+    <div class="kpi-mini"><div class="k-lbl">تجهیزات</div><div class="k-val">${st.equipment}</div></div>
+    <div class="kpi-mini"><div class="k-lbl">خطوط لوله</div><div class="k-val">${st.piping_systems}</div></div>
+    <div class="kpi-mini"><div class="k-lbl">شیرهای ایمنی</div><div class="k-val blue">${st.inline_components}</div></div>
+    <div class="kpi-mini"><div class="k-lbl">ابزاردقیق / SIS</div><div class="k-val blue">${st.instrumentation_loops}</div></div>
   `;
 
   const nodeSel = document.getElementById("hazopNodeSelect");
@@ -654,7 +870,7 @@ async function loadModel(modelId, switchToHazop) {
 
   const instRows = CURRENT_GRAPH.instrumentation.map(i => `
     <tr>
-      <td><span class="code-tag">${i.tag}</span></td>
+      <td><span class="code-tag blue">${i.tag}</span></td>
       <td>${i.Variable || ""}</td>
       <td>${i.Function || ""}</td>
       <td>${i.Alarms || ""} ${i.SafetyLevel ? `<span class="badge badge-HIGH">${i.SafetyLevel}</span>` : ""}</td>
@@ -662,16 +878,16 @@ async function loadModel(modelId, switchToHazop) {
     </tr>
   `).join("");
   document.getElementById("instTableWrap").innerHTML = `
-    <table><thead><tr><th>تگ</th><th>متغیر</th><th>عملکرد</th><th>آلارم / SIS</th><th>شرح</th></tr></thead>
-    <tbody>${instRows}</tbody></table>
+    <div class="table-wrap">
+      <table><thead><tr><th>تگ</th><th>متغیر</th><th>عملکرد</th><th>آلارم / SIS</th><th>شرح</th></tr></thead>
+      <tbody>${instRows}</tbody></table>
+    </div>
   `;
 
   renderGraph();
   fillPresetMoc();
   runHazop();
-  if (switchToHazop) {
-    openTab("hazop", document.getElementById("tabBtn-hazop"));
-  }
+  if (switchToHazop) openTab("hazop");
 }
 
 function renderGraph() {
@@ -705,18 +921,18 @@ function renderGraph() {
   let html = `
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#0a0a0a" />
       </marker>
       <marker id="arrowHi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e" />
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#0052ff" />
       </marker>
     </defs>
   `;
 
   groups.forEach((g, gi) => {
     const x = 40 + gi * colW;
-    html += `<rect x="${x-10}" y="10" width="${colW-20}" height="${height-20}" rx="10" fill="rgba(30,41,59,0.28)" stroke="#1e293b"/>`;
-    html += `<text x="${x + (colW-40)/2}" y="29" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="600">${g.slice(0,30)}</text>`;
+    html += `<rect x="${x-10}" y="10" width="${colW-20}" height="${height-20}" rx="6" fill="rgba(248,250,252,0.72)" stroke="#cbd5e1" stroke-dasharray="4,3"/>`;
+    html += `<text x="${x + (colW-40)/2}" y="29" text-anchor="middle" fill="#0052ff" font-size="11" font-weight="700">${g.slice(0,30)}</text>`;
   });
 
   edges.forEach(e => {
@@ -727,16 +943,16 @@ function renderGraph() {
     const x2 = b.x, y2 = b.y + 26;
     const isHi = HIGHLIGHT_LINES.has(e.line_number);
     const isRelief = e.service_type === "RELIEF_TO_FLARE" || e.service_type === "DRAIN";
-    const stroke = isHi ? "#22c55e" : (isRelief ? "#ef4444" : (e.sour ? "#f59e0b" : "#475569"));
+    const stroke = isHi ? "#0052ff" : (isRelief ? "#0052ff" : "#0a0a0a");
     const dash = isRelief ? "5,4" : "none";
     const mx = (x1 + x2) / 2;
     const my = (y1 + y2) / 2 - (Math.abs(y1 - y2) < 10 ? 12 : 0);
-    html += `<path d="M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}" fill="none" stroke="${stroke}" stroke-width="${isHi ? 3 : 1.7}" stroke-dasharray="${dash}" marker-end="${isHi ? 'url(#arrowHi)' : 'url(#arrow)'}"/>`;
+    html += `<path d="M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}" fill="none" stroke="${stroke}" stroke-width="${isHi ? 2.8 : 1.5}" stroke-dasharray="${dash}" marker-end="${isHi || isRelief ? 'url(#arrowHi)' : 'url(#arrow)'}"/>`;
 
     if (e.components && e.components.length) {
       const label = e.components.map(c => c.tag.replace(/^\d+-/, "")).slice(0, 2).join(", ");
-      html += `<rect x="${mx-48}" y="${my-10}" width="96" height="16" rx="4" fill="#0b1220" stroke="${stroke}" stroke-width="0.8"/>`;
-      html += `<text x="${mx}" y="${my+2}" text-anchor="middle" fill="#e2e8f0" font-size="9.5" font-family="Consolas">${label.slice(0,18)}</text>`;
+      html += `<rect x="${mx-48}" y="${my-10}" width="96" height="16" rx="3" fill="#ffffff" stroke="${stroke}" stroke-width="1"/>`;
+      html += `<text x="${mx}" y="${my+2}" text-anchor="middle" fill="#0a0a0a" font-size="9.5" font-family="Consolas" font-weight="700">${label.slice(0,18)}</text>`;
     }
   });
 
@@ -744,16 +960,24 @@ function renderGraph() {
     const p = pos[n.id];
     const isHi = HIGHLIGHT_EQ.has(n.id);
     const isFlare = n.node_group === "Safety Relief & Flare";
-    const border = isHi ? "#22c55e" : (isFlare ? "#ef4444" : (n.cryogenic ? "#22d3ee" : (n.sour ? "#f59e0b" : "#38bdf8")));
-    const fill = isHi ? "#113322" : "#111b2e";
+    let fill = "#ffffff", border = "#0a0a0a", titleColor = "#0a0a0a", subColor = "#52525b", metaColor = "#0052ff", dash = "none";
+    if (isHi) {
+      fill = "#0052ff"; border = "#003cc7"; titleColor = "#ffffff"; subColor = "#dbeafe"; metaColor = "#ffffff";
+    } else if (n.sour) {
+      fill = "#0a0a0a"; border = "#0a0a0a"; titleColor = "#ffffff"; subColor = "#a1a1aa"; metaColor = "#93c5fd";
+    } else if (n.cryogenic) {
+      fill = "#eff6ff"; border = "#0052ff"; titleColor = "#0a0a0a"; subColor = "#1e3a8a"; metaColor = "#0052ff";
+    } else if (isFlare) {
+      fill = "#ffffff"; border = "#0052ff"; dash = "5,3";
+    }
     const pStr = n.op_p != null ? `${n.op_p} bara` : "";
     const tStr = n.op_t != null ? `${n.op_t}°C` : "";
     html += `
       <g style="cursor:pointer" onclick="inspectEq('${n.id}')">
-        <rect x="${p.x}" y="${p.y}" width="170" height="54" rx="8" fill="${fill}" stroke="${border}" stroke-width="${isHi ? 2.6 : 1.5}"/>
-        <text x="${p.x+85}" y="${p.y+18}" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700" font-family="Consolas">${n.tag}</text>
-        <text x="${p.x+85}" y="${p.y+33}" text-anchor="middle" fill="#94a3b8" font-size="9.5">${(n.service || "").slice(0, 26)}</text>
-        <text x="${p.x+85}" y="${p.y+46}" text-anchor="middle" fill="${border}" font-size="9.5">${pStr} ${tStr}</text>
+        <rect x="${p.x}" y="${p.y}" width="170" height="54" rx="5" fill="${fill}" stroke="${border}" stroke-width="${isHi ? 2.6 : 1.6}" stroke-dasharray="${dash}"/>
+        <text x="${p.x+85}" y="${p.y+18}" text-anchor="middle" fill="${titleColor}" font-size="11.5" font-weight="700" font-family="Consolas">${n.tag}</text>
+        <text x="${p.x+85}" y="${p.y+33}" text-anchor="middle" fill="${subColor}" font-size="9.5">${(n.service || "").slice(0, 26)}</text>
+        <text x="${p.x+85}" y="${p.y+46}" text-anchor="middle" fill="${metaColor}" font-size="9.5" font-weight="600">${pStr} ${tStr}</text>
       </g>
     `;
   });
@@ -772,13 +996,13 @@ function inspectEq(eqId) {
   document.getElementById("isoEqSelect").value = eqId;
 
   document.getElementById("eqInspector").innerHTML = `
-    <strong><span class="code-tag">${n.tag}</span> ${n.service}</strong>
+    <strong><span class="code-tag blue">${n.tag}</span> ${n.service}</strong>
     <span>کلاس DEXPI: <b>${n.class}</b></span>
     <span>فشار کاری/طراحی: <b>${n.op_p ?? "—"} bara / ${n.design_p ?? "—"} barg</b></span>
     <span>دما: <b>${n.op_t ?? "—"} °C</b></span>
     <span>سیال: <b>${n.fluid || "—"}</b></span>
-    ${n.sour ? `<span class="badge badge-HIGH">Sour / H2S</span>` : ""}
-    ${n.cryogenic ? `<span class="badge badge-MEDIUM">Cryogenic</span>` : ""}
+    ${n.sour ? `<span class="badge badge-CRITICAL">Sour / H2S</span>` : ""}
+    ${n.cryogenic ? `<span class="badge badge-HIGH">Cryogenic</span>` : ""}
     ${n.notes ? `<span>یادداشت: ${n.notes}</span>` : ""}
   `;
 }
@@ -801,10 +1025,10 @@ async function runHazop() {
 
   let html = "";
   data.results.forEach(nodeRes => {
-    html += `<div class="card"><strong>${nodeRes.node}</strong><div style="font-size:12.5px; color:var(--muted); margin-top:4px;">${nodeRes.node_summary}</div></div>`;
-    html += `<table><thead><tr>
+    html += `<div class="card black-left"><strong>${nodeRes.node}</strong><div style="font-size:12.5px; color:var(--muted); margin-top:4px;">${nodeRes.node_summary}</div></div>`;
+    html += `<div class="table-wrap"><table><thead><tr>
       <th>ID</th><th>Guideword</th><th>انحراف (Deviation)</th><th>علل (Causes)</th>
-      <th>پیامدها (Consequences)</th><th>حفاظ‌های موجود در DEXPI (Safeguards)</th>
+      <th>پیامدها (Consequences)</th><th>حفاظ‌های DEXPI (Safeguards)</th>
       <th>ریسک (S×L)</th><th>توصیه‌ها (Recommendations)</th>
     </tr></thead><tbody>`;
     nodeRes.rows.forEach(r => {
@@ -814,12 +1038,12 @@ async function runHazop() {
         <td>${r.deviation}</td>
         <td><ul>${r.causes.map(c => `<li>${c}</li>`).join("")}</ul></td>
         <td><ul>${r.consequences.map(c => `<li>${c}</li>`).join("")}</ul></td>
-        <td>${r.safeguards.map(s => `<span class="code-tag">${s}</span>`).join(" ")}</td>
+        <td>${r.safeguards.map(s => `<span class="code-tag blue">${s}</span>`).join(" ")}</td>
         <td style="text-align:center;"><span class="badge badge-${r.risk_band}">${r.risk_band} (${r.severity}×${r.likelihood}=${r.risk_score})</span></td>
         <td><ul>${r.recommendations.map(c => `<li>${c}</li>`).join("")}</ul></td>
       </tr>`;
     });
-    html += `</tbody></table><br/>`;
+    html += `</tbody></table></div><br/>`;
   });
   document.getElementById("hazopOutput").innerHTML = html;
 }
@@ -886,9 +1110,9 @@ async function runMoc() {
   renderGraph();
 
   document.getElementById("mocOutput").innerHTML = `
-    <div class="card">
+    <div class="card blue-left">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <div><strong>گزارش MOC برای <span class="code-tag">${d.target_tag}</span></strong> — نوع: ${d.change_classification} | موتور: ${d.engine}</div>
+        <div><strong>گزارش MOC برای <span class="code-tag blue">${d.target_tag}</span></strong> — نوع: ${d.change_classification} | موتور: ${d.engine}</div>
         <span class="badge badge-${d.overall_risk_level}">OVERALL RISK: ${d.overall_risk_level}</span>
       </div>
       <p style="margin:8px 0 4px;">${d.executive_summary}</p>
@@ -897,19 +1121,21 @@ async function runMoc() {
         تجهیزات پایین‌دست متاثر: ${(d.downstream_tags || []).map(t => `<span class="code-tag">${t}</span>`).join(" ") || "—"}
       </div>
     </div>
-    <table>
-      <thead><tr><th>دیسیپلین</th><th>سطح ریسک</th><th>یافته فنی (از گراف DEXPI)</th><th>تگ‌های متأثر</th></tr></thead>
-      <tbody>
-        ${d.impacted_areas.map(a => `
-          <tr>
-            <td><b>${a.discipline}</b></td>
-            <td><span class="badge badge-${a.severity}">${a.severity}</span></td>
-            <td>${a.finding}</td>
-            <td>${(a.affected_tags || []).map(t => `<span class="code-tag">${t}</span>`).join(" ")}</td>
-          </tr>
-        `).join("")}
-      </tbody>
-    </table>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>دیسیپلین</th><th>سطح ریسک</th><th>یافته فنی (از گراف DEXPI)</th><th>تگ‌های متأثر</th></tr></thead>
+        <tbody>
+          ${d.impacted_areas.map(a => `
+            <tr>
+              <td><b>${a.discipline}</b></td>
+              <td><span class="badge badge-${a.severity}">${a.severity}</span></td>
+              <td>${a.finding}</td>
+              <td>${(a.affected_tags || []).map(t => `<span class="code-tag blue">${t}</span>`).join(" ")}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
     <div class="grid-2" style="margin-top:12px;">
       <div class="card"><strong>اقدامات الزامی پیش از راه‌اندازی (PSSR / Pre-Startup):</strong><ul>${d.mandatory_actions_before_startup.map(x => `<li>${x}</li>`).join("")}</ul></div>
       <div class="card"><strong>امضاها و تاییدیه‌های مورد نیاز MOC:</strong><ul>${d.required_approvals.map(x => `<li>${x}</li>`).join("")}</ul></div>
@@ -937,34 +1163,36 @@ async function runIsolation() {
 
   const dp = d.depressurization_and_purge || {};
   document.getElementById("isoOutput").innerHTML = `
-    <div class="card">
-      <strong>طرح ایزولاسیون تعمیرات (LOTO &amp; Blinding) — <span class="code-tag">${d.target_tag}</span> (${d.target_service})</strong>
-      <div style="margin-top:5px; font-size:13px; color:var(--accent);">استاندارد ایزولاسیون: <b>${d.isolation_standard}</b> | موتور: ${d.engine}</div>
+    <div class="card blue-left">
+      <strong>طرح ایزولاسیون تعمیرات (LOTO &amp; Blinding) — <span class="code-tag blue">${d.target_tag}</span> (${d.target_service})</strong>
+      <div style="margin-top:5px; font-size:13px; color:var(--blue); font-weight:600;">استاندارد ایزولاسیون: ${d.isolation_standard} | موتور: ${d.engine}</div>
     </div>
-    ${(d.hazard_warnings || []).map(w => `<div class="warning-box">⚠ ${w}</div>`).join("")}
+    ${(d.hazard_warnings || []).map(w => `<div class="callout-hazard">▲ ${w}</div>`).join("")}
     <h4>نقاط ایزولاسیون مرزی استخراج‌شده از گراف DEXPI (Boundary Isolation &amp; Blind List):</h4>
-    <table>
-      <thead><tr><th>LOTO ID</th><th>شماره خط</th><th>جهت / سرویس</th><th>متصل به</th><th>شیرهای ایزوله</th><th>روش ایزولاسیون</th></tr></thead>
-      <tbody>
-        ${d.boundary_isolation_points.map(bp => `
-          <tr>
-            <td><span class="code-tag">${bp.loto_tag}</span></td>
-            <td><span class="code-tag">${bp.line_number}</span></td>
-            <td>${bp.direction}</td>
-            <td><span class="code-tag">${bp.connected_to}</span></td>
-            <td>${bp.valves.map(v => `<span class="code-tag">${v}</span>`).join(" ")}</td>
-            <td>${bp.isolation_method}</td>
-          </tr>
-        `).join("")}
-      </tbody>
-    </table>
-    <div class="card" style="margin-top:12px;">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>LOTO ID</th><th>شماره خط</th><th>جهت / سرویس</th><th>متصل به</th><th>شیرهای ایزوله</th><th>روش ایزولاسیون</th></tr></thead>
+        <tbody>
+          ${d.boundary_isolation_points.map(bp => `
+            <tr>
+              <td><span class="code-tag blue">${bp.loto_tag}</span></td>
+              <td><span class="code-tag">${bp.line_number}</span></td>
+              <td>${bp.direction}</td>
+              <td><span class="code-tag">${bp.connected_to}</span></td>
+              <td>${bp.valves.map(v => `<span class="code-tag">${v}</span>`).join(" ")}</td>
+              <td>${bp.isolation_method}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+    <div class="card tint" style="margin-top:12px;">
       <strong>تخلیه فشار، درین و پرجینگ (Depressurization, Drain &amp; Purge):</strong>
       <ul>
         <li><b>مسیر تخلیه فشار (Blowdown/Flare):</b> ${dp.blowdown_path || "—"}</li>
         <li><b>مسیر درین بسته (Closed Drain):</b> ${dp.drain_path || "—"}</li>
         <li><b>سیال پرجینگ:</b> ${dp.purge_medium || "N2"}</li>
-        <li><b>معیارهای تست گاز (Gas Test):</b> ${(dp.gas_test_criteria || []).map(g => `<span class="code-tag">${g}</span>`).join(" ")}</li>
+        <li><b>معیارهای تست گاز (Gas Test):</b> ${(dp.gas_test_criteria || []).map(g => `<span class="code-tag blue">${g}</span>`).join(" ")}</li>
       </ul>
     </div>
     <div class="grid-2">
