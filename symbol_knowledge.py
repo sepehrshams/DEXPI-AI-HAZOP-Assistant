@@ -25,6 +25,7 @@ EQUIPMENT_CODES: dict[str, dict[str, str]] = {
     "R": {"en": "Reactor / Molecular Sieve / Mercury Guard", "fa": "راکتور / بستر جاذب (غربال مولکولی / جیوه‌گیر)", "dexpi_class": "Reactor", "role": "واکنش یا جذب سطحی رطوبت (H2O) و جیوه (Hg)"},
     "T": {"en": "Storage Tank", "fa": "مخزن ذخیره", "dexpi_class": "StorageTank", "role": "ذخیره‌سازی اتمسفریک/کم‌فشار حلال یا محصول تحت نیتروژن"},
     "U": {"en": "Package Unit", "fa": "پکیج فرایندی", "dexpi_class": "PackageUnit", "role": "پکیج یکپارچه (احیا MEG، تزریق شیمیایی، فیلتراسیون)"},
+    "V": {"en": "Vessel / Drum / Separator", "fa": "ظرف فرایندی / سپراتور (Vessel / Drum)", "dexpi_class": "Drum", "role": "جداسازی فاز گاز/مایع یا ذخیره موقت"},
     "X": {"en": "Turbo-Expander / Special Equipment", "fa": "توربواکسپندر / تجهیز ویژه", "dexpi_class": "Expander", "role": "انبساط آیزنتروپیک و تولید سرمای کرایوژنیک"},
 }
 
