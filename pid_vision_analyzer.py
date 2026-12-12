@@ -151,17 +151,75 @@ def _run_tiled_windows_ocr(rgb: np.ndarray) -> list[dict[str, Any]]:
     return tokens
 
 
+def _detect_table_regions(inv: np.ndarray, W: int, H: int) -> list[dict[str, int]]:
+    """
+    Detect rectangular tables (equipment lists, stream/heat-material balance tables,
+    revision blocks, legend boxes, and title blocks) via horizontal + vertical
+    morphological line intersections so tables are never mistaken for process equipment.
+    """
+    tables: list[dict[str, int]] = []
+    # Always exclude the standard bottom-right CAD title block zone
+    tables.append({"x": int(W * 0.74), "y": int(H * 0.75), "w": W - int(W * 0.74), "h": H - int(H * 0.75), "kind": "title_block"})
+
+    h_klen = max(25, int(W * 0.025))
+    v_klen = max(20, int(H * 0.022))
+    h_lines = cv2.morphologyEx(inv, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (h_klen, 1)))
+    v_lines = cv2.morphologyEx(inv, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (1, v_klen)))
+    grid = cv2.bitwise_or(h_lines, v_lines)
+    # Close tiny 1-2px CAD gaps at line junctions
+    grid = cv2.dilate(grid, np.ones((3, 3), np.uint8), iterations=1)
+
+    contours, _ = cv2.findContours(grid, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    img_area = W * H
+    for cnt in contours:
+        x, y, w, h = cv2.boundingRect(cnt)
+        area = w * h
+        # Ignore full-sheet outer border frame and tiny fragments
+        if area > 0.55 * img_area or w > 0.90 * W or h > 0.90 * H:
+            continue
+        if w < int(W * 0.04) or h < int(H * 0.025) or area < 1500:
+            continue
+
+        roi_h = h_lines[y : y + h, x : x + w]
+        roi_v = v_lines[y : y + h, x : x + w]
+        # Count distinct horizontal rows and vertical columns spanning >= 45% of the candidate box
+        h_proj = np.sum(roi_h > 0, axis=1) > (w * 0.45)
+        v_proj = np.sum(roi_v > 0, axis=0) > (h * 0.45)
+        h_runs = int(np.sum(np.diff(np.concatenate(([0], h_proj.astype(int), [0]))) == 1))
+        v_runs = int(np.sum(np.diff(np.concatenate(([0], v_proj.astype(int), [0]))) == 1))
+
+        # A table has either >=3 horizontal rules + >=2 vertical rules, or >=2 horizontal + >=3 vertical
+        if (h_runs >= 3 and v_runs >= 2) or (h_runs >= 2 and v_runs >= 3) or (h_runs >= 4 and w > W * 0.10):
+            tables.append({"x": x, "y": y, "w": w, "h": h, "kind": "table"})
+
+    return tables
+
+
+def _box_inside_any(box: dict[str, int], regions: list[dict[str, int]], pad: int = 4) -> bool:
+    """Return True if the center of `box` falls inside any excluded table/title-block region."""
+    bx, by, bw, bh = box.get("x", 0), box.get("y", 0), box.get("w", 0), box.get("h", 0)
+    if bw <= 0 or bh <= 0:
+        return False
+    cx, cy = bx + bw * 0.5, by + bh * 0.5
+    for r in regions:
+        if (r["x"] - pad) <= cx <= (r["x"] + r["w"] + pad) and (r["y"] - pad) <= cy <= (r["y"] + r["h"] + pad):
+            return True
+    return False
+
+
 def _detect_cv_geometry(rgb: np.ndarray) -> dict[str, list[dict[str, int]]]:
     """
     OpenCV geometric symbol detector for P&ID drawings:
-      - instrument_bubbles: ISA circular bubbles (PT/LT/TT/FT/AI/GD)
-      - safety_hexagons: 6-vertex SIS/ESD interlock symbols
-      - major_equipment_boxes: Large drums, columns, vessels, tanks, heat exchangers
+      - excluded_tables: detected tables, equipment lists, revision blocks, and title block
+      - instrument_bubbles: ISA circular bubbles (PT/LT/TT/FT/AI/GD) outside tables
+      - safety_hexagons: 6-vertex SIS/ESD interlock symbols outside tables
+      - major_equipment_boxes: Large vessels/columns/drums outside tables & grid boxes
     """
     gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
     H, W = gray.shape
-    # Mask out bottom-right title block area for geometric vessel detection
     inv = cv2.threshold(gray, 200, 255, cv2.THRESH_BINARY_INV)[1]
+
+    excluded_tables = _detect_table_regions(inv, W, H)
 
     # 1. Instrument Bubbles via HoughCircles on medium-scale blurred image
     scale = 1400.0 / max(W, H, 1)
@@ -181,12 +239,12 @@ def _detect_cv_geometry(rgb: np.ndarray) -> dict[str, list[dict[str, int]]]:
     if circles is not None:
         for cx, cy, r in np.round(circles[0, :]).astype(int):
             ox, oy, orad = int(cx / scale), int(cy / scale), int(r / scale)
-            # Exclude title block
-            if ox > W * 0.72 and oy > H * 0.78:
+            cand = {"x": max(0, ox - orad), "y": max(0, oy - orad), "w": orad * 2, "h": orad * 2}
+            if _box_inside_any(cand, excluded_tables):
                 continue
-            bubbles.append({"x": max(0, ox - orad), "y": max(0, oy - orad), "w": orad * 2, "h": orad * 2})
+            bubbles.append(cand)
 
-    # 2. Contours for large Equipment silhouettes & Safety Hexagons
+    # 2. Contours for large Equipment silhouettes & Safety Hexagons (strictly excluding tables/grids)
     contours, _ = cv2.findContours(inv, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     hexagons: list[dict[str, int]] = []
     equipment_boxes: list[dict[str, int]] = []
@@ -195,10 +253,10 @@ def _detect_cv_geometry(rgb: np.ndarray) -> dict[str, list[dict[str, int]]]:
     for cnt in contours:
         x, y, w, h = cv2.boundingRect(cnt)
         area = w * h
-        # Skip border frame or tiny noise
-        if area > 0.35 * img_area or area < 250:
+        if area > 0.30 * img_area or area < 250:
             continue
-        if x > W * 0.72 and y > H * 0.74:
+        cand = {"x": x, "y": y, "w": w, "h": h}
+        if _box_inside_any(cand, excluded_tables):
             continue
 
         peri = cv2.arcLength(cnt, True)
@@ -207,14 +265,24 @@ def _detect_cv_geometry(rgb: np.ndarray) -> dict[str, list[dict[str, int]]]:
         if 5 <= len(approx) <= 7 and 20 <= w <= int(W * 0.06) and 15 <= h <= int(H * 0.05):
             ar = w / max(h, 1)
             if 1.1 <= ar <= 2.6:
-                hexagons.append({"x": x, "y": y, "w": w, "h": h})
-        elif w >= int(W * 0.035) and h >= int(H * 0.04) and area <= 0.18 * img_area:
+                hexagons.append(cand)
+        elif w >= int(W * 0.035) and h >= int(H * 0.04) and area <= 0.16 * img_area:
             ar = w / max(h, 1)
             if 0.15 <= ar <= 5.5:
-                equipment_boxes.append({"x": x, "y": y, "w": w, "h": h})
+                # Reject rectangular table-like boxes that have high internal horizontal/vertical line fill
+                roi = inv[y : y + h, x : x + w]
+                h_k = max(15, int(w * 0.45))
+                v_k = max(15, int(h * 0.45))
+                hl = cv2.morphologyEx(roi, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (h_k, 1)))
+                vl = cv2.morphologyEx(roi, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (1, v_k)))
+                hr = int(np.sum(np.diff(np.concatenate(([0], (np.sum(hl > 0, axis=1) > w * 0.4).astype(int), [0]))) == 1))
+                vr = int(np.sum(np.diff(np.concatenate(([0], (np.sum(vl > 0, axis=0) > h * 0.4).astype(int), [0]))) == 1))
+                if (hr >= 3 and vr >= 2) or (hr >= 2 and vr >= 3):
+                    continue
+                equipment_boxes.append(cand)
 
-    # Deduplicate overlapping boxes
     return {
+        "excluded_tables": excluded_tables,
         "instrument_bubbles": bubbles[:80],
         "safety_hexagons": hexagons[:40],
         "major_equipment_boxes": equipment_boxes[:25],
@@ -305,11 +373,35 @@ def _pair_bubble_tags(tokens: list[dict[str, Any]]) -> list[tuple[str, str, dict
     return pairs
 
 
-def _extract_symbols_from_tokens(tokens: list[dict[str, Any]], native_text: str, filename: str) -> dict[str, Any]:
+_TABLE_OR_TITLE_KEYWORDS = (
+    "DRAWING NO", "DWG NO", "DOC NO", "DOCUMENT NO", "PROJECT NO", "REVISION", "REV.",
+    "APPROVED", "CHECKED", "ISSUED FOR", "AS-BUILT", "SHEET ", "SCALE", "MATERIAL BALANCE",
+    "HEAT AND MATERIAL", "STREAM NO", "STREAM TABLE", "EQUIPMENT LIST", "HOLD LIST",
+    "GENERAL NOTES", "UTILITY PID NUMBER", "THIS DOCUMENT IS THE PROPERTY", "CLIENT",
+    "CONTRACTOR", "TITLE:", "DESIGN BASIS", "LEGEND", "PIPE CLASS",
+)
+
+_NON_EQ_PREFIX_RE = re.compile(
+    r"(?:ASTM|ASME|API|ANSI|ISO|IEC|NFPA|NACE|DIN|BS|DOC|DWG|REV|REF|FIG|TABLE|SHEET|SPEC|CLASS|CODE|STD|PROJECT|JOB|ITEM|NOTE)\s*[-:.]?\s*$"
+)
+
+
+def _is_table_or_doc_line(raw_line: str) -> bool:
+    return any(kw in raw_line for kw in _TABLE_OR_TITLE_KEYWORDS)
+
+
+def _extract_symbols_from_tokens(
+    tokens: list[dict[str, Any]],
+    native_text: str,
+    filename: str,
+    excluded_tables: list[dict[str, int]] | None = None,
+) -> dict[str, Any]:
     """
     Classify OCR tokens + native PDF text against the South Pars 6340S Legend & ISA-5.1
     knowledge base to extract every recognized symbol with its bounding box.
+    Strictly excludes detected table/title-block regions and document-control metadata.
     """
+    excluded_tables = excluded_tables or []
     detected_equipment: dict[str, dict[str, Any]] = {}
     detected_safety_valves: dict[str, dict[str, Any]] = {}
     detected_interlocks: dict[str, dict[str, Any]] = {}
@@ -319,28 +411,38 @@ def _extract_symbols_from_tokens(tokens: list[dict[str, Any]], native_text: str,
     detected_pressures: list[float] = []
     detected_temps: list[float] = []
 
-    all_text_parts = [filename.upper(), native_text.upper()]
+    all_text_parts = [native_text.upper()] if native_text.strip() else []
 
     # Regexes (tolerant to CAD-font spacing & minor OCR quirks)
     re_eq = re.compile(r"\b(10[0-9]|11[0-9]|14[0-9]|20[0-9])\s*[-]\s*([A-Z])\s*[-]\s*(\d{3}[A-C]?(?:/[A-C])*)\b")
     re_eq_generic = re.compile(r"\b([CDFEKPRHTAVMX])\s*[-]\s*(\d{3,4}[A-C]?)\b")
     re_valve = re.compile(r"\b(ESDV|SDV|BDV|PSV|PRV|TSV|PSE|MOV|KV|XV|PCV|LV|PV|FV|TV)\s*[-]?\s*(\d{3,4}[A-D]?)?\b")
-    re_inst = re.compile(r"\b(PAHH|LAHH|LALL|TAHH|TALL|PDT|PDG|PDI|PIC|LIC|FIC|TIC|PT|PI|PG|PA|LT|LI|LG|FT|FI|TT|TI|AI|AE|GD|CC|ER)\s*[-]?\s*(\d{3,4}[A-D]?)?\b")
+    re_inst = re.compile(r"\b(PAHH|LAHH|LALL|TAHH|TALL|PDT|PDG|PDI|PIC|LIC|FIC|TIC|PT|PI|PG|PA|LT|LI|LG|LA|FT|FI|TT|TI|TG|AI|AE|GD|CC|ER)\s*[-]?\s*(\d{3,4}[A-D]?)?\b")
     re_interlock = re.compile(r"\b(ESD1|ESD|SD2|SD3|EDP1|EDP|USS|HIPS|UCP|2OO3|CSO|CSC|TSO)\b")
     re_line = re.compile(r'(\d{1,2}(?:\.\d)?)\s*"?\s*[-]\s*(FA9|FA10|FS9|FS10|FC9|FT9|FB9|FB10|HC|AM|GM|ME|PR|FG|SL|SH|CL|SW|CW|WS|DR|DA|DP|MD|G|L)\s*[.\-]\s*(\d{3})\s*[.\-]\s*(\d{4,5})(?:\s*[-]\s*([A-Z0-9]{3,5}))?')
-    re_service_word = re.compile(r"\b(FA9|FA10|FS9|FS10|FC9|FT9|FB9|FB10|DR|DA|DP|MD|SL|SW|PR|ME|FG|WS)\b")
+    # Only unambiguous flare headers as standalone service words (avoid bare DR/PR/ME/SL/SW false positives)
+    re_service_word = re.compile(r"\b(FA9|FA10|FS9|FS10|FC9|FT9|FB9|FB10)\b")
     re_press = re.compile(r"\b(\d{1,3}(?:\.\d{1,2})?)\s*(?:BARG|BARA|BAR)\b")
     re_temp = re.compile(r"([+-]?\d{1,3}(?:\.\d)?)\s*(?:°C|DEGC|DEG\s*C)\b")
 
-    # Add synthetic token for native_text + filename if present
-    scan_items = list(tokens)
+    # Filter out OCR tokens inside detected tables / title blocks
+    filtered_tokens = [
+        tok for tok in tokens
+        if not _box_inside_any(
+            {"x": tok.get("x", 0), "y": tok.get("y", 0), "w": tok.get("w", 0), "h": tok.get("h", 0)},
+            excluded_tables,
+        )
+    ]
+
+    scan_items = list(filtered_tokens)
     if native_text.strip():
-        scan_items.append({"line": native_text, "x": 0, "y": 0, "w": 0, "h": 0})
-    scan_items.append({"line": filename, "x": 0, "y": 0, "w": 0, "h": 0})
+        for ln in native_text.splitlines():
+            if ln.strip():
+                scan_items.append({"line": ln, "x": 0, "y": 0, "w": 0, "h": 0})
 
     for tok in scan_items:
         raw_line = _repair_equipment_tags(_normalize_ocr_text(tok.get("line", "")))
-        if not raw_line:
+        if not raw_line or _is_table_or_doc_line(raw_line):
             continue
         all_text_parts.append(raw_line)
         bbox = {"x": tok.get("x", 0), "y": tok.get("y", 0), "w": tok.get("w", 0), "h": tok.get("h", 0)}
@@ -362,9 +464,15 @@ def _extract_symbols_from_tokens(tokens: list[dict[str, Any]], native_text: str,
                     "bbox": bbox,
                 }
 
-        # Generic Equipment Tags (e.g., V-101, E-201, P-101A) if not already captured
+        # Generic Equipment Tags (e.g., V-101, E-201, P-101A) — reject standards, years, and table/doc codes
         for m in re_eq_generic.finditer(raw_line):
             letter, num = m.group(1), m.group(2)
+            prefix_ctx = raw_line[max(0, m.start() - 18) : m.start()]
+            if _NON_EQ_PREFIX_RE.search(prefix_ctx):
+                continue
+            digits_only = re.sub(r"[A-Z]+$", "", num)
+            if len(digits_only) == 4 and 1990 <= int(digits_only) <= 2039:
+                continue
             if letter in EQUIPMENT_CODES:
                 tag = f"{letter}-{num}"
                 if not any(tag in k for k in detected_equipment):
@@ -380,10 +488,9 @@ def _extract_symbols_from_tokens(tokens: list[dict[str, Any]], native_text: str,
                         "bbox": bbox,
                     }
 
-        # 2. Safety & Process Valves
+        # 2. Safety & Process Valves (require loop number for 2-letter valve types)
         for m in re_valve.finditer(raw_line):
             vtype, vnum = m.group(1), m.group(2)
-            # Avoid false positives on short 2-letter tokens unless numbered or explicitly valve
             if len(vtype) == 2 and not vnum:
                 continue
             tag = f"{vtype}-{vnum}" if vnum else vtype
@@ -414,10 +521,10 @@ def _extract_symbols_from_tokens(tokens: list[dict[str, Any]], native_text: str,
                     "bbox": bbox,
                 }
 
-        # 4. Instrumentation (ISA-5.1)
+        # 4. Instrumentation (ISA-5.1) — require loop number for 2-letter types to avoid English word false positives
         for m in re_inst.finditer(raw_line):
             itype, inum = m.group(1), m.group(2)
-            if len(itype) == 2 and not inum and itype not in ("PT", "LT", "TT", "FT", "GD", "AI", "AE"):
+            if len(itype) == 2 and not inum:
                 continue
             tag = f"{itype}-{inum}" if inum else itype
             meta = INSTRUMENT_SYMBOLS.get(itype)
@@ -447,13 +554,14 @@ def _extract_symbols_from_tokens(tokens: list[dict[str, Any]], native_text: str,
             if svc in SERVICE_CODES and svc not in detected_services:
                 detected_services[svc] = {"code": svc, **SERVICE_CODES[svc], "bbox": bbox}
 
-        # 6. RO (Restriction Orifice)
-        if re.search(r"\bRO\b", raw_line):
+        # 6. RO (Restriction Orifice) — only when numbered (e.g., RO-0011); bubble pairing handles stacked RO/0011
+        for m in re.finditer(r"\bRO\s*[-]?\s*(\d{3,4}[A-D]?)\b", raw_line):
             meta = SAFETY_VALVE_SYMBOLS["RO"]
-            detected_safety_valves.setdefault(
-                "RO",
-                {"tag": "RO", "symbol": "RO", "category": meta["category"], "name_fa": meta["fa"], "name_en": meta["en"], "safety_role": meta["safety_role"], "dexpi_class": "Valve", "bbox": bbox},
-            )
+            tag = f"RO-{m.group(1)}"
+            detected_safety_valves[tag] = {
+                "tag": tag, "symbol": "RO", "category": meta["category"], "name_fa": meta["fa"],
+                "name_en": meta["en"], "safety_role": meta["safety_role"], "dexpi_class": "Valve", "bbox": bbox,
+            }
 
         # 7. Pressures & Temperatures
         for m in re_press.finditer(raw_line):
@@ -471,8 +579,8 @@ def _extract_symbols_from_tokens(tokens: list[dict[str, Any]], native_text: str,
             except ValueError:
                 pass
 
-    # 8. Bubble-aware pairing: function letters + loop number stacked underneath
-    for func, num, bbox in _pair_bubble_tags(tokens):
+    # 8. Bubble-aware pairing on non-table tokens: function letters + loop number stacked underneath
+    for func, num, bbox in _pair_bubble_tags(filtered_tokens):
         if func in _BUBBLE_VALVES:
             tag = f"{func}-{num}"
             meta = SAFETY_VALVE_SYMBOLS.get(func)
@@ -579,8 +687,16 @@ def _match_south_pars_drawing_or_process(extracted: dict[str, Any], filename: st
         ),
     }
 
+    # Require explicit South Pars project/unit tag evidence before matching a reference unit,
+    # so unseen external P&IDs containing generic words like "ABSORBER" or "GLYCOL" stay in CUSTOM mode.
+    has_sp_evidence = (
+        "6340S" in corpus
+        or "SOUTH PARS" in corpus
+        or bool(re.search(r"\b(101|102|104|105)-[A-Z]-\d{3}\b", corpus))
+        or sum(corpus.count(p) for p in ("101-", "102-", "104-", "105-")) >= 2
+    )
     best_key, best_score = max(scores.items(), key=lambda kv: kv[1])
-    if best_score < 6:
+    if not has_sp_evidence or best_score < 8:
         best_key = "CUSTOM"
 
     if best_key == "101_D101":
@@ -1081,7 +1197,12 @@ def analyze_pid_drawing(
     rgb, native_text = _load_drawing_image(file_bytes, filename)
     cv_geom = _detect_cv_geometry(rgb)
     ocr_tokens = _run_tiled_windows_ocr(rgb)
-    extracted = _extract_symbols_from_tokens(ocr_tokens, native_text, filename)
+    extracted = _extract_symbols_from_tokens(
+        ocr_tokens,
+        native_text,
+        filename,
+        excluded_tables=cv_geom.get("excluded_tables", []),
+    )
     proc_info = _match_south_pars_drawing_or_process(extracted, filename)
 
     # Optional Vision LLM enhancement

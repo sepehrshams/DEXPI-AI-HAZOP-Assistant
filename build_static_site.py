@@ -1018,27 +1018,201 @@ async function callLiveLLM(systemPrompt, userContent) {
 }
 
 // =============================================================================
-// 01. P&ID VISION & SYMBOL RECOGNITION
+// 01. P&ID VISION & SYMBOL RECOGNITION (with Table / Title-Block Exclusion)
 // =============================================================================
-function classifyOcrLines(lines, filename) {
+function detectTableRegions(canvas) {
+  const W = canvas.width, H = canvas.height;
+  const regions = [
+    // Always exclude standard bottom-right CAD title block
+    { x0: W * 0.74, y0: H * 0.75, x1: W, y1: H, kind: "title_block" },
+  ];
+  try {
+    // Downsample to ~700px wide for fast horizontal + vertical grid-line detection
+    const scale = Math.min(1, 700 / Math.max(W, 1));
+    const sw = Math.max(10, Math.round(W * scale));
+    const sh = Math.max(10, Math.round(H * scale));
+    const tmp = document.createElement("canvas");
+    tmp.width = sw; tmp.height = sh;
+    const tctx = tmp.getContext("2d");
+    tctx.drawImage(canvas, 0, 0, sw, sh);
+    const data = tctx.getImageData(0, 0, sw, sh).data;
+    const dark = new Uint8Array(sw * sh);
+    for (let i = 0; i < sw * sh; i++) {
+      const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
+      dark[i] = (0.299 * r + 0.587 * g + 0.114 * b) < 205 ? 1 : 0;
+    }
+
+    // Extract long horizontal segments (len >= 5% sw) and vertical segments (len >= 4% sh)
+    const minH = Math.max(18, Math.round(sw * 0.05));
+    const minV = Math.max(14, Math.round(sh * 0.04));
+    const hMask = new Uint8Array(sw * sh);
+    const vMask = new Uint8Array(sw * sh);
+
+    for (let y = 0; y < sh; y++) {
+      let run = 0;
+      for (let x = 0; x <= sw; x++) {
+        if (x < sw && dark[y * sw + x]) { run++; }
+        else {
+          if (run >= minH) { for (let k = x - run; k < x; k++) hMask[y * sw + k] = 1; }
+          run = 0;
+        }
+      }
+    }
+    for (let x = 0; x < sw; x++) {
+      let run = 0;
+      for (let y = 0; y <= sh; y++) {
+        if (y < sh && dark[y * sw + x]) { run++; }
+        else {
+          if (run >= minV) { for (let k = y - run; k < y; k++) vMask[k * sw + x] = 1; }
+          run = 0;
+        }
+      }
+    }
+
+    // Connected components of (hMask | vMask) with 1px dilation
+    const grid = new Uint8Array(sw * sh);
+    for (let i = 0; i < sw * sh; i++) if (hMask[i] || vMask[i]) grid[i] = 1;
+    const vis = new Uint8Array(sw * sh);
+    const q = new Int32Array(sw * sh);
+
+    for (let y = 1; y < sh - 1; y++) {
+      for (let x = 1; x < sw - 1; x++) {
+        const idx = y * sw + x;
+        if (!grid[idx] || vis[idx]) continue;
+        let head = 0, tail = 0;
+        q[tail++] = idx; vis[idx] = 1;
+        let bx0 = x, by0 = y, bx1 = x, by1 = y;
+        while (head < tail) {
+          const cur = q[head++];
+          const cy = (cur / sw) | 0, cx = cur % sw;
+          if (cx < bx0) bx0 = cx; if (cx > bx1) bx1 = cx;
+          if (cy < by0) by0 = cy; if (cy > by1) by1 = cy;
+          for (let dy = -2; dy <= 2; dy++) {
+            const ny = cy + dy; if (ny < 0 || ny >= sh) continue;
+            for (let dx = -2; dx <= 2; dx++) {
+              const nx = cx + dx; if (nx < 0 || nx >= sw) continue;
+              const ni = ny * sw + nx;
+              if (grid[ni] && !vis[ni]) { vis[ni] = 1; q[tail++] = ni; }
+            }
+          }
+        }
+        const bw = bx1 - bx0 + 1, bh = by1 - by0 + 1;
+        if (bw > sw * 0.9 || bh > sh * 0.9 || bw < sw * 0.05 || bh < sh * 0.03) continue;
+
+        // Count distinct spanning horizontal rows & vertical columns inside component
+        let hRuns = 0, inH = false;
+        for (let ry = by0; ry <= by1; ry++) {
+          let cnt = 0;
+          for (let rx = bx0; rx <= bx1; rx++) if (hMask[ry * sw + rx]) cnt++;
+          const span = cnt > bw * 0.45;
+          if (span && !inH) { hRuns++; inH = true; } else if (!span) inH = false;
+        }
+        let vRuns = 0, inV = false;
+        for (let rx = bx0; rx <= bx1; rx++) {
+          let cnt = 0;
+          for (let ry = by0; ry <= by1; ry++) if (vMask[ry * sw + rx]) cnt++;
+          const span = cnt > bh * 0.45;
+          if (span && !inV) { vRuns++; inV = true; } else if (!span) inV = false;
+        }
+        if ((hRuns >= 3 && vRuns >= 2) || (hRuns >= 2 && vRuns >= 3) || (hRuns >= 4 && bw > sw * 0.12)) {
+          regions.push({ x0: bx0 / scale, y0: by0 / scale, x1: bx1 / scale, y1: by1 / scale, kind: "table" });
+        }
+      }
+    }
+  } catch (e) { console.warn("Table detection skipped:", e); }
+  return regions;
+}
+
+function isBoxInRegions(bbox, regions) {
+  if (!bbox || !regions || !regions.length) return false;
+  const cx = (bbox.x0 + bbox.x1) * 0.5;
+  const cy = (bbox.y0 + bbox.y1) * 0.5;
+  for (const r of regions) {
+    if (cx >= r.x0 - 4 && cx <= r.x1 + 4 && cy >= r.y0 - 4 && cy <= r.y1 + 4) return true;
+  }
+  return false;
+}
+
+const TABLE_DOC_KEYWORDS = [
+  "DRAWING NO", "DWG NO", "DOC NO", "DOCUMENT NO", "PROJECT NO", "REVISION", "REV.",
+  "APPROVED", "CHECKED", "ISSUED FOR", "AS-BUILT", "SHEET ", "SCALE", "MATERIAL BALANCE",
+  "HEAT AND MATERIAL", "STREAM NO", "STREAM TABLE", "EQUIPMENT LIST", "HOLD LIST",
+  "GENERAL NOTES", "UTILITY PID NUMBER", "THIS DOCUMENT IS THE PROPERTY", "CLIENT",
+  "CONTRACTOR", "TITLE:", "DESIGN BASIS", "LEGEND", "PIPE CLASS"
+];
+const NON_EQ_PREFIX_RE = /(?:ASTM|ASME|API|ANSI|ISO|IEC|NFPA|NACE|DIN|BS|DOC|DWG|REV|REF|FIG|TABLE|SHEET|SPEC|CLASS|CODE|STD|PROJECT|JOB|ITEM|NOTE)\s*[-:.]?\s*$/;
+
+function fixOcrDigits(s) {
+  return s.toUpperCase().replace(/[OQD]/g, "0").replace(/[IL|!]/g, "1").replace(/S/g, "5").replace(/B/g, "8").replace(/Z/g, "2");
+}
+
+function pairBubbleWords(wordItems) {
+  const valveSet = new Set(["ESDV","SDV","BDV","PSV","PRV","TSV","MOV","KV","PCV","LV","PV","FV","TV","RO"]);
+  const ilSet = new Set(["ESD1","SD2","SD3","EDP1","USS"]);
+  const instSet = new Set(["PT","PI","PG","PA","PIC","PDT","PDG","PDI","LT","LI","LG","LA","LIC","FT","FI","FIC","TT","TI","TG","TIC","AI","AE","GD","CC","ER"]);
+  const clean = wordItems.filter(w => w.bbox && w.text).map(w => ({
+    t: w.text.toUpperCase().replace(/[—–_]/g, "-").replace(/^[.,:;()\[\]]+|[.,:;()\[\]]+$/g, ""),
+    x0: w.bbox.x0, y0: w.bbox.y0, x1: w.bbox.x1, y1: w.bbox.y1,
+    w: Math.max(1, w.bbox.x1 - w.bbox.x0), h: Math.max(1, w.bbox.y1 - w.bbox.y0),
+  }));
+  const nums = [];
+  for (const w of clean) {
+    const c = fixOcrDigits(w.t);
+    if (/^\d{3,4}[A-D]?$/.test(c)) nums.push({ ...w, num: c });
+  }
+  const used = new Set(), pairs = [];
+  for (const f of clean) {
+    if (!valveSet.has(f.t) && !ilSet.has(f.t) && !instSet.has(f.t)) continue;
+    const fcx = (f.x0 + f.x1) * 0.5;
+    let best = -1, bestD = 1e9;
+    nums.forEach((n, idx) => {
+      if (used.has(idx)) return;
+      const ncx = (n.x0 + n.x1) * 0.5;
+      const dy = n.y0 - f.y1;
+      if (dy >= -0.4 * f.h && dy <= 1.7 * f.h && Math.abs(ncx - fcx) <= Math.max(f.w, n.w) * 0.95) {
+        const d = Math.abs(ncx - fcx) + Math.abs(dy);
+        if (d < bestD) { bestD = d; best = idx; }
+      }
+    });
+    if (best < 0) continue;
+    const n = nums[best];
+    if (ilSet.has(f.t) && !/^\d{3}$/.test(n.num)) continue;
+    if (!ilSet.has(f.t) && !/^\d{4}[A-D]?$/.test(n.num)) continue;
+    used.add(best);
+    pairs.push({
+      func: f.t, num: n.num,
+      kind: valveSet.has(f.t) ? "valve" : (ilSet.has(f.t) ? "il" : "inst"),
+      bbox: { x0: Math.min(f.x0, n.x0), y0: f.y0, x1: Math.max(f.x1, n.x1), y1: n.y1 },
+    });
+  }
+  return pairs;
+}
+
+function classifyOcrLines(lines, filename, tableRegions = []) {
   const eq = {}, sv = {}, il = {}, inst = {}, svc = {}, lineNums = [];
   const pressures = [], temps = [];
   const reEqSP = /\b(10[0-9]|11[0-9]|14[0-9]|20[0-9])\s*[-]\s*([A-Z])\s*[-]\s*(\d{3}[A-C]?(?:\/[A-C])*)\b/g;
   const reEqGen = /\b([CDFEKPRHTAVMX])\s*[-]\s*(\d{3,4}[A-C]?)\b/g;
   const reValve = /\b(ESDV|SDV|BDV|PSV|PRV|TSV|MOV|KV|PCV|LV|PV|FV|TV)\s*[-]?\s*(\d{3,4}[A-D]?)?\b/g;
-  const reInst = /\b(PAHH|LAHH|LALL|TAHH|TALL|PDT|PDG|PDI|PIC|LIC|FIC|TIC|PT|PI|PG|LT|LI|LG|FT|FI|TT|TI|AI|AE|GD|CC|ER)\s*[-]?\s*(\d{3,4}[A-D]?)?\b/g;
+  const reInst = /\b(PAHH|LAHH|LALL|TAHH|TALL|PDT|PDG|PDI|PIC|LIC|FIC|TIC|PT|PI|PG|PA|LT|LI|LG|LA|FT|FI|TT|TI|TG|AI|AE|GD|CC|ER)\s*[-]?\s*(\d{3,4}[A-D]?)?\b/g;
   const reIL = /\b(ESD1|ESD|SD2|SD3|EDP1|EDP|USS|HIPS|UCP|2OO3|CSO|CSC|TSO)\b/g;
   const reLine = /(\d{1,2})"?\s*[-]\s*(FA9|FS9|FC9|FT9|FB9|HC|AM|GM|ME|PR|FG|SL|SW|WS|DR|DA|DP|MD|G|L)[.\-](\d{3})[.\-](\d{4,5})(?:[-]([A-Z0-9]{3,5}))?/g;
-  const reSvc = /\b(FA9|FS9|FC9|FT9|FB9|DR|DA|DP|MD|SL|SW|PR|ME|FG|WS)\b/g;
+  const reSvc = /\b(FA9|FA10|FS9|FS10|FC9|FT9|FB9|FB10)\b/g;
   const reP = /\b(\d{1,3}(?:\.\d)?)\s*(?:BARG|BARA|BAR)\b/g;
   const reT = /([+-]?\d{1,3})\s*(?:°C|DEGC)\b/g;
 
-  const allItems = [...lines, { text: filename.toUpperCase(), bbox: null }];
-  let corpus = filename.toUpperCase() + "\n";
+  // Exclude OCR items inside detected tables / title blocks
+  const filteredItems = lines.filter(it => !isBoxInRegions(it.bbox, tableRegions));
+  let corpus = "";
 
-  for (const item of allItems) {
-    const t = (item.text || "").toUpperCase().replace(/[—–_]/g, "-");
+  for (const item of filteredItems) {
+    const raw = (item.text || "").toUpperCase().replace(/[—–_]/g, "-");
+    if (!raw || TABLE_DOC_KEYWORDS.some(kw => raw.includes(kw))) continue;
+    // Repair common OCR digit confusions inside 3-digit equipment tags (e.g. IOI-D-lOl -> 101-D-101)
+    const t = raw.replace(/\b([0-9IOL|]{3})\s*-\s*([A-Z])\s*-\s*([0-9IOL|]{3})([A-C](?:\/[A-C])*)?\b/g,
+      (_, u, l, n, sfx) => `${fixOcrDigits(u)}-${l}-${fixOcrDigits(n)}${sfx || ""}`);
     corpus += t + "\n";
+
     let m;
     while ((m = reEqSP.exec(t)) !== null) {
       if (EQ_CODES[m[2]]) {
@@ -1047,6 +1221,10 @@ function classifyOcrLines(lines, filename) {
       }
     }
     while ((m = reEqGen.exec(t)) !== null) {
+      const prefixCtx = t.slice(Math.max(0, m.index - 18), m.index);
+      if (NON_EQ_PREFIX_RE.test(prefixCtx)) continue;
+      const numDigits = m[2].replace(/[A-Z]+$/, "");
+      if (numDigits.length === 4 && Number(numDigits) >= 1990 && Number(numDigits) <= 2039) continue;
       if (EQ_CODES[m[1]]) {
         const tag = `${m[1]}-${m[2]}`;
         if (!Object.keys(eq).some(k => k.includes(tag))) {
@@ -1059,13 +1237,18 @@ function classifyOcrLines(lines, filename) {
       const tag = m[2] ? `${m[1]}-${m[2]}` : m[1];
       if (!sv[tag] || (!sv[tag].bbox && item.bbox)) sv[tag] = { tag, sym: m[1], ...SAFETY_VALVES[m[1]], bbox: item.bbox };
     }
-    if (/\bRO\b/.test(t) && (!sv["RO"] || (!sv["RO"].bbox && item.bbox))) sv["RO"] = { tag: "RO", sym: "RO", ...SAFETY_VALVES["RO"], bbox: item.bbox };
+    let mRo;
+    const reRo = /\bRO\s*[-]?\s*(\d{3,4}[A-D]?)\b/g;
+    while ((mRo = reRo.exec(t)) !== null) {
+      const tag = `RO-${mRo[1]}`;
+      if (!sv[tag] || (!sv[tag].bbox && item.bbox)) sv[tag] = { tag, sym: "RO", ...SAFETY_VALVES["RO"], bbox: item.bbox };
+    }
     while ((m = reIL.exec(t)) !== null) {
       const k = m[1] === "ESD" ? "ESD1" : (m[1] === "EDP" ? "EDP1" : m[1]);
       if (INTERLOCKS[k] && (!il[k] || (!il[k].bbox && item.bbox))) il[k] = { tag: k, ...INTERLOCKS[k], bbox: item.bbox };
     }
     while ((m = reInst.exec(t)) !== null) {
-      if (m[1].length === 2 && !m[2] && !["PT","LT","TT","FT","GD","AI","AE"].includes(m[1])) continue;
+      if (m[1].length === 2 && !m[2]) continue;
       const tag = m[2] ? `${m[1]}-${m[2]}` : m[1];
       if (INST_CODES[m[1]] && (!inst[tag] || (!inst[tag].bbox && item.bbox))) inst[tag] = { tag, sym: m[1], desc: INST_CODES[m[1]], bbox: item.bbox };
     }
@@ -1080,7 +1263,32 @@ function classifyOcrLines(lines, filename) {
     while ((m = reP.exec(t)) !== null) pressures.push(Number(m[1]));
     while ((m = reT.exec(t)) !== null) temps.push(Number(m[1]));
   }
-  return { equipment: Object.values(eq), safetyValves: Object.values(sv), interlocks: Object.values(il), instruments: Object.values(inst), services: Object.values(svc), lines: lineNums, pressures, temps, corpus };
+
+  // Vertical ISA bubble pairing on non-table word boxes
+  for (const p of pairBubbleWords(filteredItems)) {
+    const tag = `${p.func}-${p.num}`;
+    if (p.kind === "valve" && SAFETY_VALVES[p.func]) sv[tag] = { tag, sym: p.func, ...SAFETY_VALVES[p.func], bbox: p.bbox };
+    else if (p.kind === "il" && INTERLOCKS[p.func]) il[tag] = { tag, ...INTERLOCKS[p.func], bbox: p.bbox };
+    else if (p.kind === "inst" && INST_CODES[p.func]) inst[tag] = { tag, sym: p.func, desc: INST_CODES[p.func], bbox: p.bbox };
+  }
+  // Drop bare type-only keys if a numbered instance of that type exists
+  for (const store of [sv, il, inst]) {
+    const numbered = new Set(Object.keys(store).filter(k => k.includes("-")).map(k => k.split("-")[0]));
+    for (const k of Object.keys(store)) if (!k.includes("-") && numbered.has(k)) delete store[k];
+  }
+
+  return {
+    equipment: Object.values(eq),
+    safetyValves: Object.values(sv),
+    interlocks: Object.values(il),
+    instruments: Object.values(inst),
+    services: Object.values(svc),
+    lines: lineNums,
+    pressures,
+    temps,
+    corpus,
+    excludedTableCount: tableRegions.filter(r => r.kind === "table").length,
+  };
 }
 
 function inferProcessNarrative(ext, filename, lang) {
@@ -1093,8 +1301,14 @@ function inferProcessNarrative(ext, filename, lang) {
     "104": count("104-") * 4 + count("DEHYDRATION") * 8 + count("MERCURY") * 8 + count("MOLECULAR") * 8 + count("DRIER") * 6,
     "105": count("105-") * 4 + count("COLD BOX") * 10 + count("ETHANE") * 8 + count("DEMETHANIZER") * 10 + count("EXPANDER") * 8 + count("FC9") * 5,
   };
-  let best = "CUSTOM", maxS = 5;
-  for (const [k, v] of Object.entries(scores)) { if (v > maxS) { maxS = v; best = k; } }
+  const hasSpEvidence =
+    c.includes("6340S") || c.includes("SOUTH PARS") ||
+    /\b(101|102|104|105)-[A-Z]-\d{3}\b/.test(c) ||
+    (count("101-") + count("102-") + count("104-") + count("105-")) >= 2;
+  let best = "CUSTOM", maxS = 7;
+  if (hasSpEvidence) {
+    for (const [k, v] of Object.entries(scores)) { if (v > maxS) { maxS = v; best = k; } }
+  }
 
   if (best === "101") return {
     refUnit: "unit_101_gas_treatment",
@@ -1191,13 +1405,16 @@ function inferProcessNarrative(ext, filename, lang) {
   const isSour = c.includes("H2S") || c.includes("SOUR");
   const isCryo = ext.temps.some(t => t < 0) || c.includes("CRYO") || c.includes("FC9");
   const maxP = ext.pressures.length ? Math.max(...ext.pressures) : null;
-  const eqNames = ext.equipment.map(e => `${e.tag} (${fa ? e.fa : e.en})`).join(", ") || (fa ? "تجهیز فرایندی" : "Process Vessel");
+  const eqNames = ext.equipment.map(e => `${e.tag} (${fa ? e.fa : e.en})`).join(", ");
+  const noEqNote = !ext.equipment.length
+    ? (fa ? " (توجه: OCR آفلاین تگ تجهیز خوانایی در خارج از جداول نیافت؛ برای نقشه‌های پیچیده یا اسکن‌شده، Live Vision LLM را در ستون کناری فعال کنید.)" : " (Note: Offline OCR did not detect readable equipment tags outside tables/title block; for dense or scanned P&IDs, enable Live Vision LLM in the sidebar.)")
+    : "";
   return {
     refUnit: null,
     title: fa ? `تحلیل خودکار نقشه P&ID — ${filename}` : `Automated P&ID Recognition — ${filename}`,
     what: fa
-      ? `در این نقشه تجهیزات ${eqNames} همراه با ${ext.safetyValves.length} شیر ایمنی/کنترلی (${ext.safetyValves.map(v => v.tag).join(", ") || "—"})، ${ext.instruments.length} ابزاردقیق و ${ext.interlocks.length} لایه اینترلاک ایمنی (${ext.interlocks.map(i => i.tag).join(", ") || "—"}) تشخیص داده شد.`
-      : `Recognized process equipment (${eqNames}) protected by ${ext.safetyValves.length} safety/control valves (${ext.safetyValves.map(v => v.tag).join(", ") || "none"}), ${ext.instruments.length} ISA instruments, and ${ext.interlocks.length} SIS interlock layers (${ext.interlocks.map(i => i.tag).join(", ") || "none"}).`,
+      ? `در این نقشه ${ext.equipment.length ? `تجهیزات ${eqNames}` : "تجهیز شماره‌داری خوانده نشد"} همراه با ${ext.safetyValves.length} شیر ایمنی/کنترلی (${ext.safetyValves.map(v => v.tag).join(", ") || "—"})، ${ext.instruments.length} ابزاردقیق و ${ext.interlocks.length} لایه اینترلاک ایمنی (${ext.interlocks.map(i => i.tag).join(", ") || "—"}) تشخیص داده شد (با حذف خودکار ${ext.excludedTableCount || 0} جدول/کادر عنوان).${noEqNote}`
+      : `Recognized ${ext.equipment.length ? `process equipment (${eqNames})` : "no numbered equipment tags"}, ${ext.safetyValves.length} safety/control valves (${ext.safetyValves.map(v => v.tag).join(", ") || "none"}), ${ext.instruments.length} ISA instruments, and ${ext.interlocks.length} SIS interlock layers (${ext.interlocks.map(i => i.tag).join(", ") || "none"}), automatically excluding ${ext.excludedTableCount || 0} detected table(s) & title block.${noEqNote}`,
     hazards: [
       ...(isSour ? [fa ? "وجود سیال ترش/سمی H2S: خطر مسمومیت کشنده و خوردگی اسیدی." : "Toxic H2S sour service detected: lethal exposure & sour corrosion hazard."] : []),
       ...(isCryo ? [fa ? "دمای زیر صفر / کرایوژنیک: خطر شکست ترد فلزات و تشکیل هیدرات." : "Cryogenic temperature detected: carbon-steel brittle fracture & hydrate plugging risk."] : []),
@@ -1241,10 +1458,8 @@ function synthesizeCustomDexpiXml(filename, ext, narr) {
   ).join("\n  ");
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<PlantModel xmlns="http://www.proteusxml.com">
-  <PlantInformation Application="DEXPI-PHA-Web" ApplicationVersion="2.0" Discipline="PID" SchemaVersion="4.1.0" UnitNumber="UPLOAD" UnitName="Auto-Parsed P&amp;ID (${filename.replace(/[&<>"]/g, "")})">
-    <GenericAttributes Number="1" Set="UnitMetadata"><GenericAttribute Name="UnitDescription" Format="string" Value="${narr.what.replace(/[&<>"]/g, "").slice(0, 260)}"/></GenericAttributes>
-  </PlantInformation>
+<PlantModel>
+  <PlantInformation Application="DEXPI-PHA-Web" ApplicationVersion="2.0" Discipline="PID" Is3D="no" SchemaVersion="4.1" OriginatingSystem="DEXPI-PHA-Web" Units="Metre" ProjectCode="UPLOAD" ModelName="Auto-Parsed P&amp;ID (${filename.replace(/[&<>"]/g, "")})" ProjectDescription="${narr.what.replace(/[&<>"]/g, "").slice(0, 260)}"/>
   ${eqXml}
   ${pipesXml.join("\n  ")}
   ${instXml}
@@ -1324,7 +1539,8 @@ async function analyzeDrawingCanvas(canvas, filename) {
     } catch (e) { console.warn("OCR error:", e); }
   }
 
-  const ext = classifyOcrLines(ocrLines, filename);
+  const tableRegions = detectTableRegions(canvas);
+  const ext = classifyOcrLines(ocrLines, filename, tableRegions);
   const lang = document.getElementById("langSelect").value;
   let narr = inferProcessNarrative(ext, filename, lang);
   let engine = "Browser OCR + Legend Knowledge Engine";
